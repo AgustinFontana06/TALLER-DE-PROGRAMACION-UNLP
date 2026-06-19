@@ -1,0 +1,137 @@
+programa ejemplo
+procesos
+  proceso depositarFlores(E flores : numero; E av : numero; E ca : numero)
+  comenzar
+    BloquearEsquina(av, ca)
+    Pos(av, ca)
+    repetir flores
+      depositarFlor
+    Pos(100,100)
+  fin
+  
+  proceso juntarFlores(E flores : numero; E av : numero E ca : numero)
+  variables
+    origiAv, origiCa : numero
+  comenzar
+    origiAv := PosAv
+    origiCa := PosCa
+    BloquearEsquina(av, ca)
+    Pos(av, ca)
+    repetir flores
+      tomarFlor
+    Pos(origiAv, origiCa)
+    LiberarEsquina(av, ca)
+  fin
+  
+  proceso recorrerAvenida(ES flores : numero; ES avenida : numero; ES calle: numero; ES termine : boolean)
+  comenzar
+    Pos(avenida, calle)
+    mientras(PosCa < 100) & (flores > 0)
+      depositarFlor
+      flores := flores - 1
+      mover
+      avenida := PosAv
+      calle := PosCa
+    si(PosCa = 100) & (flores > 0)
+      depositarFlor
+      flores := flores - 1
+      termine := V
+  fin
+areas
+  ciudad: AreaC (1,1,100,100)
+robots
+  robot cliente
+  variables
+    termine : boolean
+    flores : numero
+    ca : numero
+    ack : boolean
+    avenida, calle : numero
+    id : numero
+  comenzar
+    termine := F
+    avenida := PosAv
+    calle := PosCa
+    RecibirMensaje(id, r4)
+    mientras(termine = F)
+      Random(flores, 1,4)
+      EnviarMensaje(id, r4)
+      EnviarMensaje(flores, r4)
+      EnviarMensaje(PosAv, r4)
+      EnviarMensaje(PosCa+1, r4)
+      RecibirMensaje(ack, r4)
+      si(ack)
+        juntarFlores(flores, PosAv, PosCa+1)
+        recorrerAvenida(flores, avenida, calle, termine)
+        si(termine = V)
+          EnviarMensaje(0, r4)
+  fin
+  
+  robot servidor
+  variables
+    id : numero
+    flores : numero
+    av, ca : numero
+    cantRobots : numero
+    termine : boolean
+  comenzar
+    EnviarMensaje(1, r1)
+    EnviarMensaje(2, r2)
+    EnviarMensaje(3, r3)
+    cantRobots := 0
+    termine := F
+    
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+    
+    mientras(termine = F)
+      RecibirMensaje(id, *)
+      si(id = 1)
+        RecibirMensaje(flores, r1)
+        si(flores > 0)
+          RecibirMensaje(av, r1)
+          RecibirMensaje(ca, r1)
+          depositarFlores(flores, av, ca)
+          EnviarMensaje(V, r1)
+        sino
+          cantRobots := cantRobots + 1
+          si(cantRobots = 3)
+            termine := V
+      sino
+        si(id = 2)
+          RecibirMensaje(flores, r2)
+          si(flores > 0)
+            RecibirMensaje(av, r2)
+            RecibirMensaje(ca, r2)
+            depositarFlores(flores, av, ca)
+          sino
+            cantRobots := cantRobots + 1
+            si(cantRobots = 3)
+              termine := V
+        sino
+          si(id = 3)
+            RecibirMensaje(flores,r3)
+            si(flores > 0)
+              RecibirMensaje(av, r3)
+              RecibirMensaje(ca, r3)
+              depositarFlores(flores, av, ca)
+            sino
+              cantRobots := cantRobots + 1
+              si(cantRobots = 3)
+                termine := V
+  fin
+variables
+  r1: cliente
+  r2: cliente
+  r3: cliente
+  r4: servidor
+comenzar
+  AsignarArea(r1, ciudad)
+  AsignarArea(r2, ciudad)
+  AsignarArea(r3, ciudad)
+  AsignarArea(r4, ciudad)
+  Iniciar(r4, 100,100)
+  Iniciar(r1, 1,1)
+  Iniciar(r2, 2,1)
+  Iniciar(r3, 3,1)
+fin

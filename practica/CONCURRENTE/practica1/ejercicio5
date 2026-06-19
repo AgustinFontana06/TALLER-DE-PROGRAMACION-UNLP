@@ -1,0 +1,121 @@
+{Bienvenidos al entorno CMRE.
+Lo siguiente es un cÃƒÂ³digo de ejemplo que implementa un
+proceso que recibe un nÃƒÂºmero de avenida como parÃƒÂ¡metro,
+se posiciona en esa avenida y la recorre.}
+
+programa ejemplo
+procesos
+  proceso juntarFlores
+  comenzar
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+  fin
+  
+  proceso liberarFlores
+  comenzar
+    mientras(HayFlorEnLaBolsa)
+      depositarFlor
+  fin
+  
+  proceso recorrerR1
+  comenzar
+    repetir 14 
+      juntarFlores
+      mover
+    liberarFlores
+  fin
+  
+  proceso juntarPapeles
+  comenzar
+    mientras(HayPapelEnLaEsquina)
+      tomarPapel
+  fin
+  
+  proceso liberarPapeles
+  comenzar
+    mientras(HayPapelEnLaBolsa)
+      depositarPapel
+  fin
+  
+  proceso recorridoR2
+  variables
+    ca: numero
+    av : numero
+  comenzar
+    av := PosAv
+    ca := PosCa
+    repetir 19
+      juntarPapeles
+      mover
+    Pos(av,ca)
+    liberarPapeles
+  fin
+  proceso recorridoR3
+  comenzar
+    repetir 30
+      juntarFlores
+      mover
+    liberarFlores
+  fin
+  
+  proceso recorridoR4
+  variables
+    av:numero
+    ca:numero
+  comenzar
+    av:= PosAv
+    ca:=PosCa
+    repetir 9
+      juntarPapeles
+      mover
+    Pos(av,ca)
+    liberarPapeles
+  fin
+  
+areas
+  area1: AreaP (1,75,15,80)
+  area2: AreaP(75,80,80,100)
+  area3:AreaP(70,10,100,15)
+  area4:AreaP(10,1,16,10)
+robots
+  robot robot1
+  comenzar
+    derecha
+    recorrerR1
+    Pos(1,80)
+    recorrerR1
+  fin
+  robot robot2
+  comenzar 
+    recorridoR2
+    Pos(80,80)
+    recorridoR2
+  fin
+  robot robot3
+  comenzar
+    derecha
+    recorridoR3
+    Pos(70,15)
+    recorridoR3
+  fin
+  robot robot4
+  comenzar
+    recorridoR4
+    Pos(16,1)
+    recorridoR4
+  fin
+variables
+  r1: robot1
+  r2:robot2
+  r3:robot3
+  r4:robot4
+comenzar
+  AsignarArea(r1,area1)
+  AsignarArea(r2,area2)
+  AsignarArea(r3,area3)
+  AsignarArea(r4,area4)
+  Iniciar(r1, 1,75)
+  Iniciar(r2, 75,80)
+  Iniciar(r3, 70,10)
+  Iniciar(r4, 10,1)
+fin

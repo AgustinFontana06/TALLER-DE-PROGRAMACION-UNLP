@@ -1,0 +1,182 @@
+programa ejemplo
+procesos
+  proceso enviarSegundaEtapa(E ganador1 : numero; E ganador2 : numero)
+  comenzar
+    si(ganador1 = 1) & (ganador2 = 2)
+    
+    sino
+      si(ganador1 = 3) & (ganador2 = 4) 
+      
+      sino
+        si(ganador1 = 2) & ()
+  fin
+
+  proceso determinarFinaistas(E id : numero; ES cant : numero; ES ganador1 : numero; ES ganador2 : numero)
+  comenzar
+    si(cant = 0)
+      ganador1 := id
+    sino
+      si(cant = 1)
+        ganador2 := id
+  fin
+  
+  proceso dejarPapeles
+  variables
+    av, ca : numero
+  comenzar
+    av := PosAv
+    ca := PosCa
+    BloquearEsquina(1,6)
+    Pos(1,6)
+    depositarPapel
+    Pos(av, ca)
+    LiberarEsquina(1,6)
+  fin
+
+  proceso dejarFlores
+  variables
+    av, ca : numero
+  comenzar
+    av := PosAv
+    ca := PosCa
+    BloquearEsquina(1,6)
+    Pos(1,6)
+    depositarFlor
+    Pos(av, ca)
+    LiberarEsquina(1,6)
+  fin
+
+  proceso juntarFlor(ES flores : numero)
+  comenzar
+    si(HayFlorEnLaEsquina)
+      tomarFlor
+      flores := flores + 1
+  fin
+
+  proceso clasificacion(ES flores : numero)
+  comenzar
+    derecha
+    Pos(PosAv + 1, PosCa)
+    repetir 18
+      juntarFlor(flores)  
+      mover
+    juntarFlor(flores)
+  fin
+  
+  proceso final(ES papeles : numero)
+  comenzar
+    repetir 2
+      derecha
+    repetir 18
+      juntarPapel(papeles)
+      mover
+    juntarPapel(papeles)
+  fin
+  
+areas
+  ciudad: AreaC (1,1,100,100)
+robots
+  robot corredor
+  variables
+    id : numero
+    flores : numero
+    papeles
+    empezar : boolean
+    seguir : boolean
+    gane : boolean
+  comenzar
+    RecibirMensaje(id, r5)
+    flores := 0
+    papeles := 0
+    
+    RecibirMensaje(empezar, r5)
+    clasificacion(flores)
+    repetir flores
+      dejarFlores
+      
+    EnviarMensaje(id, r5)
+    RecibirMensaje(seguir, r5)
+    si(seguir)
+      Informar("El r paso a la final ", id)
+      EnviarMensaje(id, r5)
+      RecibirMensaje(empezar, r5)
+      final(papeles)
+      repetir papeles
+        dejarPapeles
+      EnviarMensaje(id, r5)
+  fin
+  
+  robot fiscalizador
+  variables
+    id : numero
+    cant : numero
+    ganador1, ganador2 : numero
+  comenzar
+    EnviarMensaje(1, r1)
+    EnviarMensaje(2, r2)
+    EnviarMensaje(3, r3)
+    EnviarMensaje(4, r4)
+    
+    EnviarMensaje(V, r1)
+    EnviarMensaje(V, r2)
+    EnviarMensaje(V, r3)
+    EnviarMensaje(V, r4)
+    
+    cant := 0
+    
+    repetir 4
+      RecibirMensaje(id, *)
+      si(id = 1)
+        si(cant < 2)
+          EnviarMensaje(V, r1)
+          determinarFinalistas(id, cant, ganador1, ganador2)
+          cant := cant + 1
+        sino
+          EnviarMensaje(F,r1)
+      sino
+        si(id = 2)
+          si(cant < 2)
+            EnviarMensaje(V, r2)
+            determinarFinalistas(id, cant, ganador1, ganador2)
+            cant := cant + 1
+          sino
+            EnviarMensaje(F, r2)
+        sino
+          si(id = 3)
+            si(cant < 2)
+              EnviarMensaje(V, r3)
+              determinarFinalistas(id, cant, ganador1, ganador2)
+              cant := cant + 1
+            sino
+              EnviarMensaje(F, r3)
+          sino
+            si(cant < 2)
+              EnviarMensaje(V, r4)
+              determinarFinaistas(id, cant, ganador1, ganador2)
+              cant := cant + 1
+            sino
+              EnviarMensaje(F, r4)
+    
+    EnviarSegundaEtapa(ganador1, ganador2)
+    RecibirMensaje(id, *)
+    Informar("el r ganador es ", id)
+    RecibirMensaje(id, *)
+  fin
+variables
+  r1 : corredor
+  r2: corredor
+  r3: corredor
+  r4: corredor
+  r5: fiscalizador
+comenzar
+  AsignarArea(r1, ciudad)
+  AsignarArea(r2, ciudad)
+  AsignarArea(r3, ciudad)
+  AsignarArea(r4, ciudad)
+  AsignarArea(r5, ciudad)
+  Iniciar(r1, 1,1)
+  Iniciar(r2, 1,2)
+  Iniciar(r3, 1,3)
+  Iniciar(r4, 1,4)
+  Iniciar(r5, 1,5)
+fin

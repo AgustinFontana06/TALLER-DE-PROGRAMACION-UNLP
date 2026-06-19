@@ -1,0 +1,142 @@
+programa ejemplo
+procesos
+  proceso recorrerCuadrante
+  variables
+    flores : numero
+  comenzar
+    flores := 0
+    Pos(40,40)
+    repetir 6
+      repetir 5
+        juntarFlores(flores)
+        mover
+      juntarFlores(flores)
+      si(PosAv < 45)
+        Pos(PosAv + 1, 40)
+  fin
+
+  proceso depositarFlores(E av : numero; E ca : numero)
+  variables
+    avActual, caActual : numero
+  comenzar
+    avActual := PosAv
+    caActual := PosCa
+    BloquearEsquina(av, ca)
+    Pos(av, ca)
+    depositarFlor
+    Pos(avActual,caActual)
+    LiberarEsquina(av, ca)
+  fin
+
+  proceso juntarFlores(ES flores : numero)
+  comenzar
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      flores := flores + 1
+  fin
+
+  proceso recorrerEsquina(ES flores : numero)
+  comenzar
+    repetir 99
+      juntarFlores(flores)
+      mover
+    juntarFlores(flores)
+  fin
+areas
+  primerAvenidar1: AreaP (4,1,4,100)
+  segunAvenidar1: AreaP (6,1,6,100)
+  tercerAvenidar1: AreaP (8,1,8,100)
+  cuartaAvenidar1: AreaP (10,1,10,100)
+  
+  primerAvenidar2: AreaP (5,1,5,100)
+  segunAvenidar2: AreaP(7,1,7,100)
+  tercerAvenidar2: AreaP (9,1,9,100)
+  cuartaAvenidar2: AreaP (11,1,11,100)
+  
+  areaFiscal: AreaP(1,1,1,1)
+  
+  cuadrante: AreaC(40,40,45,45)
+robots
+  robot recolector
+  variables
+    id : numero
+    flores : numero
+    av, ca : numero
+  comenzar
+    RecibirMensaje(id, r3)
+    flores := 0
+    repetir 4
+      recorrerEsquina(flores)
+      EnviarMensaje(id, r3)
+      RecibirMensaje(av, r3)
+      RecibirMensaje(ca, r3)
+      repetir flores
+        depositarFlores(av, ca)
+      flores := 0
+      si(PosAv < 10)
+        Pos(PosAv + 2, 1)
+    EnviarMensaje(0, r3)
+    EnviarMensaje(id, r3)
+  fin
+  
+  robot coordinador
+  variables
+    av, ca : numero
+    id : numero
+    cant : numero
+    ganador : numero
+    encontre : boolean
+  comenzar
+    EnviarMensaje(1, r1)
+    EnviarMensaje(2, r2)
+    cant := 0
+    encontre := F
+    
+    mientras(cant <> 2)
+      RecibirMensaje(id, *)
+      si(id = 1)
+        Random(av, 40, 45)
+        Random(ca, 40, 45)
+        EnviarMensaje(av, r1)
+        EnviarMensaje(ca, r1)
+      sino
+        si(id = 2)
+          Random(av, 40, 45)
+          Random(ca, 40, 45)
+          EnviarMensaje(av, r2)
+          EnviarMensaje(ca, r2)
+        sino
+          RecibirMensaje(id, *)
+          si(~encontre)
+            ganador := id
+            encontre := V
+          cant := cant + 1
+  
+    recorrerCuadrante
+    Informar("El ganador es ", ganador)
+    
+    
+  fin
+variables
+  r1: recolector
+  r2: recolector
+  r3: coordinador
+comenzar
+  AsignarArea(r1, primerAvenidar1)
+  AsignarArea(r1, segunAvenidar1)
+  AsignarArea(r1, tercerAvenidar1)
+  AsignarArea(r1, cuartaAvenidar1)  
+  AsignarArea(r2, primerAvenidar2)
+  AsignarArea(r2, segunAvenidar2)
+  AsignarArea(r2, tercerAvenidar2)
+  AsignarArea(r2, cuartaAvenidar2) 
+  AsignarArea(r3, areaFiscal)
+  
+  AsignarArea(r1, cuadrante)
+  AsignarArea(r2, cuadrante)
+  AsignarArea(r3, cuadrante)
+  
+  Iniciar(r1, 4,1)
+  Iniciar(r2, 5,1)
+  Iniciar(r3, 1,1)
+fin

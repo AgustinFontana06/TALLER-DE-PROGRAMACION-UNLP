@@ -1,0 +1,108 @@
+programa ejemplo
+procesos
+  proceso depositarFlores(E flores : numero)
+  variables
+    av, ca : numero
+  comenzar
+    av := PosAv
+    ca := PosCa
+    BloquearEsquina(10,10)
+    Pos(10,10)
+    repetir flores
+      depositarFlor
+    Pos(av, ca)
+    LiberarEsquina(10,10)
+  fin
+
+  proceso buscarFlores(ES flores : numero; E av : numero; E ca : numero)
+  variables
+    avActual, caActual : numero
+  comenzar
+    avActual := PosAv
+    caActual := PosCa
+    BloquearEsquina(av, ca)
+    Pos(av,ca)
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      flores := flores + 1
+    Pos(avActual, caActual)
+    LiberarEsquina(av, ca)
+  fin
+areas
+  ciudad: AreaC (1,1,100,100)
+robots
+  robot florero
+  variables
+    id : numero
+    av, ca : numero
+    flores : numero
+  comenzar
+    RecibirMensaje(id, r4)
+    flores := 0
+    
+    repetir 8
+      EnviarMensaje(id, r4)
+      RecibirMensaje(av, r4)
+      RecibirMensaje(ca, r4)
+      buscarFlores(flores, av, ca)
+    EnviarMensaje(0, r4)
+    EnviarMensaje(flores, r4)
+    
+    depositarFlores(flores)
+    EnviarMensaje(V, r4)
+  fin
+  
+  robot fiscalizador
+  variables
+    id, av, ca : numero
+    cant : numero
+    total : numero
+    flores : numero
+    ok : boolean
+  comenzar
+    EnviarMensaje(1, r1)
+    EnviarMensaje(2, r2)
+    EnviarMensaje(3, r3)
+    
+    total := 0
+    cant := 0
+    
+    mientras(cant <> 3)
+      RecibirMensaje(id, *)
+      Random(av, 40,60)
+      Random(ca, 40,60)
+      si(id = 1)
+        EnviarMensaje(av, r1)
+        EnviarMensaje(ca, r1)
+      sino
+        si(id = 2)
+          EnviarMensaje(av, r2)
+          EnviarMensaje(ca, r2)
+        sino
+          si(id = 3)
+            EnviarMensaje(av, r3)
+            EnviarMensaje(ca, r3)
+          sino
+            cant := cant + 1
+            RecibirMensaje(flores, *)
+            total := total + flores
+            
+    repetir 3
+      RecibirMensaje(ok, *)
+    Informar("cantidad total de f ", total)
+  fin
+variables
+  r1: florero
+  r2: florero
+  r3: florero
+  r4: fiscalizador
+comenzar
+  AsignarArea(r1, ciudad)
+  AsignarArea(r2, ciudad)
+  AsignarArea(r3, ciudad)
+  AsignarArea(r4, ciudad)
+  Iniciar(r1, 1,1)
+  Iniciar(r2, 2,1)
+  Iniciar(r3, 3,1)
+  Iniciar(r4, 4,1)
+fin

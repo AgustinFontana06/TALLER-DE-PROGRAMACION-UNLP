@@ -1,0 +1,116 @@
+{Bienvenidos al entorno CMRE.
+Lo siguiente es un cÃƒÂ³digo de ejemplo que implementa un
+proceso que recibe un nÃƒÂºmero de avenida como parÃƒÂ¡metro,
+se posiciona en esa avenida y la recorre.}
+
+programa ejemplo
+procesos
+  proceso recogerFlores(ES f : numero)
+  comenzar
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      f:= f + 1
+  fin
+
+  proceso recorrerEsquina(E id : numero)
+  variables
+    av,ca : numero
+    seguir : boolean
+  comenzar
+    seguir := V
+    mientras(seguir)
+      av := PosAv
+      ca := PosCa
+      BloquearEsquina(10,10)
+      Pos(10,10)
+      si(HayFlorEnLaEsquina)
+        tomarFlor
+        Pos(av,ca)
+        LiberarEsquina(10,10)
+        BloquearEsquina(11,11)
+        Pos(11,11)
+        depositarFlor
+        Pos(av, ca)
+        LiberarEsquina(11,11)
+      sino
+        Pos(av, ca)
+        LiberarEsquina(10,10)
+        seguir := F
+        EnviarMensaje(id, r5)
+  fin
+areas
+  area1: AreaPC(9,9,9,12)
+  area2: AreaC(10,10,11,11)
+  areaFiscal: AreaP(1,1,1,1)
+robots
+  robot juntador
+  variables
+    id : numero
+  comenzar
+    RecibirMensaje(id, r5)
+    recorrerEsquina(id)
+  fin
+  
+  robot fiscal
+  variables
+    id : boolean
+    flores : numero
+    cont : numero
+    ultimo : numero
+  comenzar
+    EnviarMensaje(1, r1)
+    EnviarMensaje(2, r2)
+    EnviarMensaje(3, r3)
+    EnviarMensaje(4, r4)
+    cont :=4
+    
+    repetir 4
+      RecibirMensaje(id, *)
+      si(id = 1)
+        cont := cont - 1
+        si(cont = 0)
+          ultimo := id
+      sino
+        si(id = 2)
+          cont := cont - 1
+          si(cont = 0)
+            ultimo := id
+        sino
+          si(id = 3)
+            cont := cont - 1
+            si(cont = 0)
+              ultimo := id
+          sino
+            cont := cont - 1
+            si (cont = 0)
+              ultimo := id
+            
+    Informar("el r que llego ultimo es ", ultimo)
+    flores := 0
+    Pos(11,11)
+    recogerFlores(flores)
+    Informar(flores)
+  fin
+variables
+  r1: juntador
+  r2: juntador
+  r3: juntador
+  r4: juntador
+  r5: fiscal
+comenzar
+  AsignarArea(r1, area1)
+  AsignarArea(r1, area2)
+  AsignarArea(r2, area1)
+  AsignarArea(r2, area2)
+  AsignarArea(r3, area1)
+  AsignarArea(r3, area2)
+  AsignarArea(r4, area1)
+  AsignarArea(r4, area2)
+  AsignarArea(r5, areaFiscal)
+  AsignarArea(r5, area2)
+  Iniciar(r5, 1,1)
+  Iniciar(r1, 9,9)
+  Iniciar(r2, 9,10)
+  Iniciar(r3, 9,11)
+  Iniciar(r4, 9,12)
+fin

@@ -1,0 +1,61 @@
+1) Anda bien, revisar código por las dudas
+2) Anda bien, ninguna duda
+3.1) Anda bien pero no me convence la logica
+3.2) resolver que sucede al final
+4) Anda bien, ninguna duda
+
+código del 3.2:
+
+variables
+    termine : boolean
+    papeles : numero
+    ok : boolean
+    id : numero
+    newId : numero
+    cant : numero
+  comenzar
+    termine := F
+    cant := 0
+    RecibirMensaje(id, r4)
+    mientras(termine = F)
+      Random(papeles, 1, 5)
+      recorrerAvenida(papeles, termine)
+      si(termine = F)
+        si(id = 1)
+          EnviarMensaje(id, r2)
+          EnviarMensaje(id, r3)
+          EnviarMensaje(V, r2)
+          EnviarMensaje(V, r3)
+        sino
+          si(id = 2)
+            EnviarMensaje(id, r1)
+            EnviarMensaje(id, r3)
+            EnviarMensaje(V, r1)
+            EnviarMensaje(V, r3)
+          sino
+            si(id = 3)
+              EnviarMensaje(id, r1)
+              EnviarMensaje(id, r2)
+              EnviarMensaje(V, r1)
+              EnviarMensaje(V, r2)
+          RecibirMensaje(newId, *)
+        si(newId = 1)
+          RecibirMensaje(ok, r1)
+        sino
+          si(newId = 2)
+            RecibirMensaje(ok, r2)
+          sino
+            si(newId = 3)
+              RecibirMensaje(ok, r3)
+        sino
+          cant := cant + 1
+          mientras(cant <> 3)
+            RecibirMensaje(newId, *)
+            si(newId = 1)
+              RecibirMensaje(ok, r1)
+            sino
+              si(newId = 2)
+                RecibirMensaje(ok, r2)
+              sino
+                si(newId = 3)
+                  RecibirMensaje(ok, r3)

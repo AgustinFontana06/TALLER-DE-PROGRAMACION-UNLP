@@ -1,0 +1,111 @@
+programa ejemplo
+procesos
+  proceso recorrerRojo(ES flores : numero)
+  comenzar
+    repetir 99
+      mientras(HayFlorEnLaEsquina)
+        tomarFlor
+        flores := flores + 1
+      mover
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      flores := flores + 1
+  fin
+  
+  proceso recorrerAzul(ES papeles : numero)
+  comenzar
+    derecha
+    repetir 99
+      mientras(HayPapelEnLaEsquina)
+        tomarPapel
+        papeles := papeles + 1
+      mover
+    mientras(HayPapelEnLaEsquina)
+      tomarPapel
+      papeles := papeles + 1
+  fin
+areas
+  ciudad: AreaC(1,1,100,100)
+robots
+  robot rojo
+  variables
+    id : numero
+    flores : numero
+  comenzar
+    flores := 0
+    RecibirMensaje(id, r5)
+    recorrerRojo(flores)
+    EnviarMensaje(id, r5)
+    EnviarMensaje(flores, r5)
+  fin
+  
+  robot azul
+  variables
+    id : numero
+    papeles : numero
+  comenzar
+    papeles := 0
+    RecibirMensaje(id, r5)
+    recorrerAzul(papeles)
+    EnviarMensaje(id, r5)
+    EnviarMensaje(papeles, r5)
+  fin
+  
+  robot fiscalizador
+  variables
+    id : numero
+    flores, papeles : numero
+    totalFlores, totalPapeles : numero
+    idMax, max : numero
+  comenzar
+    EnviarMensaje(1, r1)
+    EnviarMensaje(2, r2)
+    EnviarMensaje(3, r3)
+    EnviarMensaje(4, r4)
+    totalFlores := 0
+    totalPapeles := 0
+    
+    repetir 4
+      RecibirMensaje(id, *)
+      si(id = 1)
+        RecibirMensaje(flores, r1)
+        totalFlores := totalFlores + flores
+      sino
+        si(id = 2)
+          RecibirMensaje(flores, r2)
+          totalFlores := totalFlores + flores
+        sino
+          si(id = 3)
+            RecibirMensaje(papeles, r3)
+            totalPapeles := totalPapeles + papeles
+          sino
+            RecibirMensaje(papeles, r4)
+            totalPapeles := totalPapeles + papeles
+       
+    si(totalFlores > totalPapeles)
+      Informar("El equipo rojo gana con una cant de f ", totalFlores)
+    sino
+      si(totalFlores < totalPapeles)
+        Informar("El equipo azul gana con unacant de p ", totalPapeles)
+      sino
+        Informar("hay un empate ambos equipos tienen una cant de objetos de ", totalFlores)
+       
+  fin
+variables
+  r1: rojo
+  r2 : rojo
+  r3: azul
+  r4: azul
+  r5: fiscalizador
+comenzar
+  AsignarArea(r1, ciudad)
+  AsignarArea(r2, ciudad)
+  AsignarArea(r3, ciudad)
+  AsignarArea(r4, ciudad)
+  AsignarArea(r5, ciudad)
+  Iniciar(r1, 2,1)
+  Iniciar(r2, 3,1)
+  Iniciar(r3, 1, 98)
+  Iniciar(r4, 1, 99)
+  Iniciar(r5, 100,100)
+fin

@@ -1,0 +1,92 @@
+programa ejemplo
+procesos
+  proceso juntarFloresCosechador(E flores : numero; ES total : numero)
+  comenzar
+    BloquearEsquina(10,10)
+    Pos(10,10)
+    repetir flores
+      tomarFlor
+      total := total + 1
+    Pos(1,5)
+    LiberarEsquina(10,10)
+  fin
+
+  proceso dejarFlores
+  variables
+    av, ca : numero
+  comenzar
+    av := PosAv
+    ca := PosCa
+    BloquearEsquina(10,10)
+    Pos(10,10)
+    depositarFlor
+    Pos(av, ca)
+    LiberarEsquina(10,10)
+  fin
+
+  proceso juntarFlores(ES flores : numero)
+  comenzar
+    si(HayFlorEnLaEsquina) & (flores <> 10)
+      tomarFlor
+      flores := flores + 1
+  fin
+  
+  proceso recorrerCalle(ES esquinas : numero; ES flores : numero)
+  comenzar
+    flores := 0
+    si(esquinas = 15)
+      esquinas := 0
+  
+    mientras(flores <> 10) & (esquinas <> 15) & (PosAv <> 100)
+      juntarFlores(flores)
+      si(PosAv <> 100)
+        mover
+        esquinas := esquinas + 1
+  fin
+areas
+  ciudad: AreaC (1,1,100,100)
+robots
+  robot recolector
+  variables
+    esquinas, flores : numero
+  comenzar
+    derecha
+    flores := 0
+    esquinas := 0
+    mientras(PosAv < 100)
+      recorrerCalle(esquinas, flores)
+      si(flores <> 0)
+        repetir flores
+          dejarFlores
+        EnviarMensaje(flores,r3)
+    EnviarMensaje(0, r3)
+  fin
+  
+  robot cosechador
+  variables
+    cant : numero
+    total : numero
+    flores : numero
+  comenzar
+    cant := 0
+    total := 0
+    mientras(cant < 2)
+      RecibirMensaje(flores, *)
+      si(flores = 0)
+        cant := cant + 1
+      sino
+        juntarFloresCosechador(flores, total)
+    Informar("total de f ", total)
+  fin
+variables
+  r1: recolector
+  r2: recolector
+  r3: cosechador
+comenzar
+  AsignarArea(r1, ciudad)
+  AsignarArea(r2, ciudad)
+  AsignarArea(r3, ciudad)
+  Iniciar(r1, 1,3)
+  Iniciar(r2, 1,4)
+  Iniciar(r3, 1,5)
+fin

@@ -1,0 +1,129 @@
+programa ejemplo  {21:10} {21:36 termine pero sigue ejecutando}
+procesos
+  proceso buscarFlor(ES encontre: boolean)
+  comenzar
+    si(HayFlorEnLaEsquina)
+      encontre := V
+  fin
+
+  proceso buscarEsquina(E avActual : numero; E caActual: numero; ES encontre : boolean)
+  variables
+    av, ca : numero
+  comenzar
+    Random(av, 10,13)
+    Random(ca, 10,13)
+    
+    BloquearEsquina(av, ca)
+    Pos(av, ca)
+    buscarFlor(encontre)
+    Pos(avActual, caActual)
+    LiberarEsquina(av, ca)
+  fin
+areas
+  area: AreaC (10,10,13,13)
+  punto1: AreaP(1,1,1,1)
+  punto2: AreaP(2,2,2,2)
+  punto3: AreaP(3,3,3,3)
+  punto4: AreaP(4,4,4,4)
+robots
+  robot buscador
+  variables
+    id : numero
+    empiezo : boolean
+    av, ca : numero
+    encontre : boolean
+    seguir : boolean
+  comenzar
+    RecibirMensaje(id, r4)
+    encontre := F
+    av := PosAv
+    ca := PosCa
+    seguir := V
+    
+    mientras(seguir)
+      buscarEsquina(av, ca, encontre)
+      EnviarMensaje(id, r4)
+      si(encontre)
+        EnviarMensaje(V, r4)
+      sino
+        EnviarMensaje(F, r4)
+      RecibirMensaje(seguir, r4)
+  fin
+  
+  robot escondedor
+  variables
+    av, ca, id : numero
+    encontre, ok : boolean
+    ganador : numero
+  comenzar
+    tomarFlor
+    Random(av, 10,13)
+    Random(ca, 10,13)
+    Pos(av, ca)
+    depositarFlor
+    Pos(4,4)
+    
+    encontre := F
+    EnviarMensaje(1, r1)
+    EnviarMensaje(2, r2)
+    EnviarMensaje(3, r3)
+    
+    mientras(~encontre)
+      RecibirMensaje(id, *)
+      si(id = 1)
+        RecibirMensaje(ok, r1)
+        si(ok)
+          encontre := V
+          ganador := 1
+          EnviarMensaje(F, r1)
+        sino
+          EnviarMensaje(V, r1)
+      sino
+        si(id = 2)
+          RecibirMensaje(ok, r2)
+          si(ok)
+            encontre := V
+            ganador := 2
+            EnviarMensaje(F, r2)
+          sino
+            EnviarMensaje(V, r2)
+        sino
+          RecibirMensaje(ok, r3)
+          si(ok)
+            encontre := V
+            ganador := 3
+            EnviarMensaje(F, r3)
+          sino
+            EnviarMensaje(V, r3)
+    
+    si(ganador = 1)
+      EnviarMensaje(F, r2)
+      EnviarMensaje(F, r3)
+    sino
+      si(ganador = 2)
+        EnviarMensaje(F, r1)
+        EnviarMensaje(F, r3)
+      sino
+        EnviarMensaje(F, r1)
+        EnviarMensaje(F, r2)
+    Informar("el ganador es ", ganador)
+  fin
+variables
+  r1: buscador
+  r2: buscador
+  r3: buscador
+  r4: escondedor
+comenzar
+  AsignarArea(r1, punto1)
+  AsignarArea(r2, punto2)
+  AsignarArea(r3, punto3)
+  AsignarArea(r4, punto4)
+  AsignarArea(r1, area)
+  AsignarArea(r2, area)
+  AsignarArea(r3, area)
+  AsignarArea(r4, area)
+  Iniciar(r1, 1,1)
+  Iniciar(r2, 2,2)
+  Iniciar(r3, 3,3)
+  Iniciar(r4, 4,4)
+fin

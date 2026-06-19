@@ -1,0 +1,162 @@
+programa ejemplo {14:40} {15:08 pausa} {16:57 despausa} {17:09 termine}
+procesos
+  proceso informarGanador(E ganador : numero; E flores : numero; E papeles : numero)
+  comenzar
+    si(ganador = 1) | (ganador = 2)
+      Informar(papeles)
+    sino
+      Informar(flores)
+  fin
+
+  proceso depositarPapeles(ES papeles : numero)
+  comenzar
+    si(~HayPapelEnLaEsquina)
+      si(HayPapelEnLaBolsa)
+        depositarPapel
+        papeles :=papeles + 1
+  fin
+  
+  proceso depositarFlores(ES flores : numero)
+  comenzar
+    si(~HayFlorEnLaEsquina)
+      si(HayFlorEnLaBolsa)
+        depositarFlor
+        flores := flores + 1
+  fin 
+  
+  proceso recorrerAvenida(E avenida : numero; ES flores : numero)
+  comenzar
+    flores :=0 
+    Pos(avenida, PosCa)
+    repetir 98
+      depositarFlores(flores)
+      si(PosCa + 1 = 8)
+        BloquearEsquina(PosAv, 8)
+      sino
+        si(PosCa - 1 = 8)
+          LiberarEsquina(PosAv, 8)
+        sino
+          si(PosCa + 1 = 15)
+            BloquearEsquina(PosAv, 15)
+          sino
+            si(PosCa - 1 = 15)
+              LiberarEsquina(PosAv, 15)
+      mover
+    depositarFlores(flores)
+  fin
+
+  proceso recorrerCalle(ES papeles : numero)
+  comenzar
+    derecha
+    papeles := 0
+    repetir 99
+      depositarPapeles(papeles)
+      mover
+    depositarPapeles(papeles)
+  fin
+areas
+  area: AreaPC(2,1,35,100)
+  areaPapelero1: AreaP(1,8,100,8)
+  areaPapelero2: AreaP(1,15,100,15)
+  areaFiscal: AreaP(1,1,1,1)
+  areaFlorero: AreaP(1,2,1,2)
+robots
+  robot papelero
+  variables
+    id : numero
+    papeles : numero
+    seguir : boolean
+    av, ca : numero
+  comenzar
+    av := PosAv
+    ca := PosCa
+    RecibirMensaje(id, r4)
+    recorrerCalle(papeles)
+    
+    EnviarMensaje(id, r4)
+    RecibirMensaje(seguir, r4)
+    si(seguir)
+      EnviarMensaje(papeles, r4)
+      Pos(av, ca)
+  fin
+  
+  robot florero
+  variables
+    id : numero
+    flores : numero
+    avenida : numero
+    seguir : boolean
+  comenzar
+    RecibirMensaje(id, r4)
+    RecibirMensaje(avenida, r4)
+    recorrerAvenida(avenida, flores)
+    
+    EnviarMensaje(id, r4)
+    RecibirMensaje(seguir, r4)
+    si(seguir)
+      EnviarMensaje(flores, r4)
+      Pos(1,2)
+  fin
+  
+  robot fiscalizador
+  variables
+    avenida : numero
+    id : numero
+    primer : boolean
+    ganador : numero
+    papeles, flores : numero
+  comenzar
+    EnviarMensaje(1, r1)
+    EnviarMensaje(2, r2)
+    EnviarMensaje(3, r3)
+    Random(avenida, 2, 35)
+    EnviarMensaje(avenida, r3)
+    primer := F
+    
+    repetir 3
+      RecibirMensaje(id, *)
+      si(id = 1)
+        si(~primer)
+          EnviarMensaje(V, r1)
+          primer := V
+          ganador := id
+          RecibirMensaje(papeles, r1)
+        sino
+          EnviarMensaje(F, r1)
+      sino
+        si(id = 2)
+          si(~primer)
+            EnviarMensaje(V, r2)
+            primer := V
+            ganador := id
+            RecibirMensaje(papeles, r2)
+          sino
+            EnviarMensaje(F, r2)
+        sino
+          si(~primer)
+            EnviarMensaje(V, r3)
+            primer := V
+            ganador := id
+            RecibirMensaje(flores, r3)
+          sino
+            EnviarMensaje(F, r3)
+    informarGanador(ganador, flores, papeles)
+  fin
+variables
+  r1: papelero
+  r2: papelero
+  r3: florero
+  r4: fiscalizador
+comenzar
+  AsignarArea(r1, areaPapelero1)
+  AsignarArea(r2, areaPapelero2)
+  AsignarArea(r1, area)
+  AsignarArea(r2, area)
+  AsignarArea(r3, area)
+  AsignarArea(r3, areaFlorero)
+  AsignarArea(r4, areaFiscal)
+  Iniciar(r1, 1,8)
+  Iniciar(r2, 1,15)
+  Iniciar(r3, 1,2)
+  Iniciar(r4, 1,1)
+fin

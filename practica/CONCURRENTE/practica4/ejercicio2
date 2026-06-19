@@ -1,0 +1,106 @@
+programa ejemplo
+procesos
+  proceso depositarPapeles(ES papeles : numero)
+  variables
+    av, ca : numero
+  comenzar
+    av := PosAv
+    ca := PosCa
+    BloquearEsquina(50,50)
+    Pos(50,50)
+    mientras(HayPapelEnLaBolsa)
+      depositarPapel
+      papeles := papeles - 1
+    Pos(av, ca)
+    LiberarEsquina(50,50)
+  fin
+
+  proceso recorrerAvenida(ES papeles : numero)
+  comenzar
+    papeles := 0
+    repetir 99
+      si(HayPapelEnLaEsquina)
+        tomarPapel
+        papeles:= papeles + 1
+        si(papeles = 5)
+          depositarPapeles(papeles)
+          papeles := 0
+      mover
+    si(HayPapelEnLaEsquina)
+      tomarPapel
+      papeles:= papeles + 1
+      si(papeles = 5)
+        depositarPapeles(papeles)
+  fin
+  
+  proceso buscarPapeles(E av : numero; E ca : numero; ES papeles : numero; ES cant : numero)
+  variables
+    p : numero
+  comenzar
+    BloquearEsquina(50,50)
+    Pos(50,50)
+    p := 0
+    mientras (HayPapelEnLaEsquina)
+      tomarPapel
+      p := p + 1
+    si(p < papeles)
+      cant := cant + 1
+      mientras(HayPapelEnLaBolsa)
+        depositarPapel
+        p := p - 1
+      Pos(av, ca)
+      LiberarEsquina(50,50)
+    sino
+      cant := 0
+      Pos(av, ca)
+      LiberarEsquina(50,50)
+      repetir p
+        depositarPapel
+        p := p - 1
+  fin
+areas
+  areaR1: AreaP(5,1,5,100)
+  areaR2: AreaP(10,1,10,100)
+  punto: AreaC(50,50,50,50)
+  areaR3: AreaP(11,1,11,1)
+  areaR4: AreaP(12,1,12,1)
+robots
+  robot productor
+  variables
+    papeles : numero
+  comenzar
+    recorrerAvenida(papeles)
+  fin
+  
+  robot consumidor
+  variables
+    papeles : numero
+    av, ca: numero
+    cant : numero
+  comenzar
+    cant := 0
+    av := PosAv
+    ca := PosCa
+    mientras(cant < 8)
+      Random(papeles, 2,5)
+      buscarPapeles(av, ca, papeles, cant)
+  fin
+variables
+  r1: productor
+  r2: productor
+  r3: consumidor
+  r4: consumidor
+comenzar
+  AsignarArea(r1, areaR1)
+  AsignarArea(r1, punto)
+  AsignarArea(r2, areaR2)
+  AsignarArea(r2, punto)
+  AsignarArea(r3, areaR3)
+  AsignarArea(r3, punto)
+  AsignarArea(r4, areaR4)
+  AsignarArea(r4, punto)
+  Iniciar(r1, 5,1)
+  Iniciar(r2, 10,1)
+  Iniciar(r3, 11,1)
+  Iniciar(r4, 12,1)
+fin

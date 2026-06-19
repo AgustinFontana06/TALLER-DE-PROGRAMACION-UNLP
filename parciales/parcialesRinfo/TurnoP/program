@@ -1,0 +1,150 @@
+programa ejemplo {8:00} {8:36}
+procesos
+  proceso juntarPapelesMin(E papeles : numero)
+  comenzar
+    repetir papeles
+      tomarPapel
+  fin
+
+  proceso enviarMinimo(E idMin : numero; E total : numero)
+  comenzar
+    si(idMin = 1)
+      EnviarMensaje(V, r1)
+      EnviarMensaje(F, r2)
+      EnviarMensaje(F, r3)
+      EnviarMensaje(total, r1)
+    sino
+      si(idMin = 2)
+        EnviarMensaje(F, r1)
+        EnviarMensaje(V, r2)
+        EnviarMensaje(F, r3)
+        EnviarMensaje(total, r2)
+      sino
+        EnviarMensaje(F, r1)
+        EnviarMensaje(F, r2)
+        EnviarMensaje(V, r3)
+        EnviarMensaje(total, r3)
+  fin
+  
+  proceso calcularMinimo(E id : numero; E papeles : numero; ES min : numero; ES idMin : numero)
+  comenzar
+    si(papeles < min)
+      min := papeles
+      idMin := id
+  fin
+
+  proceso dejarPapeles(E av : numero; E ca : numero)
+  comenzar
+    BloquearEsquina(3,20)
+    Pos(3,20)
+    depositarPapel
+    Pos(av, ca)
+    LiberarEsquina(3,20)
+  fin
+  
+  proceso juntarPapeles(ES papeles : numero)
+  comenzar
+    mientras(HayPapelEnLaEsquina)
+      tomarPapel
+      papeles := papeles + 1
+  fin
+  
+  proceso recorrerCalle(E av : numero; ES papeles : numero)
+  comenzar
+    derecha
+    repetir av
+      juntarPapeles(papeles)
+      mover
+    juntarPapeles(papeles)
+  fin
+  
+areas
+  recorridoR1: AreaP(1,2,20,2)
+  recorridoR2: AreaP(21,2,41,2)
+  recorridoR3: AreaP(42,2,63,2)
+  areaJefe: AreaP(2,1,2,1)
+  deposito: AreaPC(3,20,3,20)
+robots
+  robot recolector
+  variables
+    id : numero
+    av, ca : numero
+    papeles: numero
+    menosPapeles : boolean
+    total : numero
+    ok : boolean
+  comenzar
+    papeles := 0
+    RecibirMensaje(id, *)
+    
+    si(id = 1)
+      recorrerCalle(19, papeles)
+      EnviarMensaje(V, r2)
+    sino
+      si(id = 2)
+        RecibirMensaje(ok, r1)
+        recorrerCalle(20, papeles)
+        EnviarMensaje(V, r3)
+      sino
+        RecibirMensaje(ok, r2)
+        recorrerCalle(21, papeles)
+        
+    av := PosAv
+    ca := PosCa
+    repetir papeles
+      dejarPapeles(av, ca)
+    EnviarMensaje(id, r4)
+    EnviarMensaje(papeles, r4)
+    RecibirMensaje(menosPapeles, r4)
+    si(menosPapeles)
+      RecibirMensaje(total, r4)
+      Pos(3, 20)
+      juntarPapelesMin(total)
+      Informar(total)
+  fin
+  
+  robot jefe
+  variables
+    id, min, papeles, idMin : numero
+    total : numero
+  comenzar
+    EnviarMensaje(1, r1)
+    EnviarMensaje(2, r2)
+    EnviarMensaje(3, r3)
+    min := 999
+    total := 0
+    
+    repetir 3
+      RecibirMensaje(id, *)
+      si(id = 1)
+        RecibirMensaje(papeles, r1)
+        total := total + papeles
+      sino
+        si(id = 2)
+          RecibirMensaje(papeles, r2)
+          total := total + papeles
+        sino
+          RecibirMensaje(papeles, r3)
+          total := total + papeles
+      calcularMinimo(id, papeles, min, idMin)
+    enviarMinimo(idMin, total)
+    Informar("id min ", idMin)
+  fin
+variables
+  r1: recolector
+  r2: recolector
+  r3: recolector
+  r4: jefe
+comenzar
+  AsignarArea(r1, recorridoR1)
+  AsignarArea(r2, recorridoR2)
+  AsignarArea(r3, recorridoR3)
+  AsignarArea(r1, deposito)
+  AsignarArea(r2, deposito)
+  AsignarArea(r3, deposito)
+  AsignarArea(r4, areaJefe)
+  Iniciar(r4, 2,1)
+  Iniciar(r1, 1,2)
+  Iniciar(r2, 21, 2)
+  Iniciar(r3, 42, 2)
+fin

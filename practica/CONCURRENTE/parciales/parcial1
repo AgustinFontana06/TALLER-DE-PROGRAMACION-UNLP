@@ -1,0 +1,149 @@
+{Bienvenidos al entorno CMRE.
+Lo siguiente es un cÃ³digo de ejemplo que implementa un
+proceso que recibe un nÃºmero de avenida como parÃ¡metro,
+se posiciona en esa avenida y la recorre.}
+
+programa ejemplo
+procesos
+  proceso juntarTodasFlores(ES flores : numero)
+  comenzar
+    Pos(50,50)
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      flores := flores + 1
+  fin
+
+  proceso dejarFlores(ES flores : numero)
+  variables
+    av, ca : numero
+  comenzar
+    av := PosAv
+    ca := PosCa
+    
+    BloquearEsquina(50,50)
+    Pos(50,50)
+    si(HayFlorEnLaBolsa)
+      depositarFlor
+      flores := flores - 1
+    Pos(av, ca)
+    LiberarEsquina(50,50)
+  fin
+
+  proceso realizarCuadrado(E tam : numero; ES ca : numero; ES cant : numero; ES flores : numero)
+  comenzar
+    repetir tam
+      mientras(HayFlorEnLaEsquina)
+        tomarFlor
+        flores := flores + 1
+      mover
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      flores := flores + 1
+    ca := PosCa + 1
+    derecha
+    repetir 3
+      repetir tam
+        mientras(HayFlorEnLaEsquina)
+          tomarFlor
+          flores := flores + 1
+        mover
+      derecha
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      flores := flores + 1
+    cant := cant + 1
+    si(cant <> 3)
+      Pos(PosAv, ca)
+  fin
+areas
+  punto: AreaC (50,50,50,50)
+  areaR1: AreaP (1,1, 7, 100)
+  areaR2: AreaP (8,1,14, 100)
+  areaR3: AreaP (15, 1, 21, 100)
+  areaR4: AreaP (22,1,22,1)
+robots
+  robot servidor
+  variables
+    id : numero
+    tam : numero
+    cant :numero
+    ok : numero
+    flores : numero
+  comenzar
+    flores := 0
+    EnviarMensaje(1, r1)
+    EnviarMensaje(2, r2)
+    EnviarMensaje(3, r3)
+    cant := 0
+    
+    mientras(cant <> 3)
+      RecibirMensaje(id, *)
+      si(id = 1)
+        RecibirMensaje(ok, r1)
+        si(ok = F)
+          Random(tam, 1,5)
+          EnviarMensaje(tam, r1)
+      sino
+        si(id = 2)
+          RecibirMensaje(ok,r2)
+          si(ok = F)
+            Random(tam, 1,5)
+            EnviarMensaje(tam, r2)
+        sino
+          si(id = 3)
+            RecibirMensaje(ok, r3)
+            si(ok = F)
+              Random(tam, 1,5)
+              EnviarMensaje(tam, r3)
+          sino
+            cant:= cant + 1
+
+    juntarTodasFlores(flores)
+    Informar("total de f ", flores)
+  fin
+  
+  robot cliente
+  variables
+    id : numero
+    cant : numero
+    tam : numero
+    ca : numero
+    flores : numero
+  comenzar 
+    RecibirMensaje(id, r4)
+    cant := 0
+    ca := PosCa
+    flores := 0
+    
+    mientras(cant <> 3)
+      EnviarMensaje(id, r4)
+      EnviarMensaje(F, r4)
+      RecibirMensaje(tam, r4)
+      realizarCuadrado(tam, ca, cant, flores)
+      
+    EnviarMensaje(id, r4)
+    EnviarMensaje(V, r4)
+    
+    mientras(HayFlorEnLaBolsa)
+      dejarFlores(flores)
+    EnviarMensaje(0, r4)
+  fin
+variables
+  r1: cliente
+  r2: cliente
+  r3: cliente
+  r4: servidor
+comenzar
+  AsignarArea(r1, punto)
+  AsignarArea(r2, punto)
+  AsignarArea(r3, punto)
+  AsignarArea(r4, punto)
+  AsignarArea(r1, areaR1)
+  AsignarArea(r2, areaR2)
+  AsignarArea(r3, areaR3)
+  AsignarArea(r4, areaR4)
+  Iniciar(r4, 22,1)
+  Iniciar(r1, 1,1)
+  Iniciar(r2, 8,1)
+  Iniciar(r3, 15,1)
+fin

@@ -1,0 +1,37 @@
+{Bienvenidos al entorno CMRE.
+Lo siguiente es un código de ejemplo que implementa un
+proceso que recibe un número de avenida como parámetro,
+se posiciona en esa avenida y la recorre.}
+
+programa ejemplo
+areas
+  area1: AreaC(1,1,100,100)
+robots
+  robot robot1
+  comenzar
+    repetir 5
+      mover
+    BloquearEsquina(10,10)
+    Pos(10,10)
+    Pos(1,1)
+    LiberarEsquina(10,10)
+  fin
+  
+  robot robot2
+  comenzar
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+    BloquearEsquina(10,10)
+    Pos(10,10)
+    Pos(2,2)
+    LiberarEsquina(10,10)
+  fin
+variables
+  r1: robot1
+  r2: robot2
+comenzar
+  AsignarArea(r1, area1)
+  AsignarArea(r2, area1)
+  Iniciar(r1, 1,1)
+  Iniciar(r2, 2,2)
+fin

@@ -1,0 +1,56 @@
+programa ejemplo
+procesos
+  proceso juntarPapeles(ES cont : numero; E papeles : numero)
+  comenzar
+    mientras(cont <> papeles)
+      si(HayPapelEnLaEsquina)
+        tomarPapel
+        cont := cont + 1
+  fin
+  
+  proceso recorrerAvenida(E papeles : numero)
+  variables
+    cont : numero
+  comenzar
+    cont := 0
+    mientras(cont <> papeles)
+      juntarPapeles(cont, papeles)
+      si(~HayPapelEnLaEsquina)
+        mover
+  fin
+areas
+  ciudad: AreaC (1,1,100,100)
+robots
+  robot vaciador
+  variables  
+    papeles : numero
+    id : numero
+  comenzar
+    RecibirMensaje(id, r4)
+    
+    mientras(PosCa < 100)
+      Random(papeles, 1, 5)
+      recorrerAvenida(papeles)
+  fin
+  
+  robot coordinador
+  comenzar
+    EnviarMensaje(1, r1)
+    EnviarMensaje(2, r2)
+    EnviarMensaje(3, r3)
+  fin
+variables
+  r1 : vaciador
+  r2: vaciador
+  r3: vaciador
+  r4: coordinador
+comenzar
+  AsignarArea(r1, ciudad)
+  AsignarArea(r2, ciudad)
+  AsignarArea(r3, ciudad)
+  AsignarArea(r4, ciudad)
+  Iniciar(r1, 1,1)
+  Iniciar(r2, 2,1)
+  Iniciar(r3, 3,1)
+  Iniciar(r4, 100,100)
+fin

@@ -1,0 +1,158 @@
+programa ejemplo
+procesos
+  proceso dejarFlores
+  variables
+    av, ca : numero
+  comenzar
+    av := PosAv
+    ca := PosCa
+    BloquearEsquina(31,2)
+    Pos(31,2)
+    si(HayFlorEnLaBolsa)
+      depositarFlor
+    Pos(av, ca)
+    LiberarEsquina(31,2)
+  fin
+
+  proceso juntarFlores(ES flores : numero)
+  comenzar
+    mientras(HayFlorEnLaEsquina)  
+      tomarFlor
+      flores := flores + 1
+  fin
+
+  proceso realizarLado(E tam : numero; ES flores : numero)
+  comenzar
+    repetir tam
+      juntarFlores(flores)
+      mover
+    juntarFlores(flores)
+    derecha
+  fin
+
+  proceso calcularMaximo(E id : numero; E flores : numero; ES max : numero; ES idMax: numero)
+  comenzar
+    si(flores > max)
+      max := flores
+      idMax:= id
+  fin
+  
+  proceso enviarMaximo(E idMax : numero)
+  comenzar
+    si(idMax = 1)
+      EnviarMensaje(V, r1)
+      EnviarMensaje(F, r2)
+      EnviarMensaje(F, r3)
+    sino  
+      si(idMax = 2)
+        EnviarMensaje(V, r2)
+        EnviarMensaje(F, r1)
+        EnviarMensaje(F, r3)
+      sino  
+        EnviarMensaje(V, r3)
+        EnviarMensaje(F, r1)
+        EnviarMensaje(F, r2)
+  fin
+  
+  proceso enviarEtapa(E id : numero)
+  variables
+    ok : boolean
+  comenzar
+    si(id = 1)
+      EnviarMensaje(V, r2)
+      EnviarMensaje(V, r3)
+      RecibirMensaje(ok, *)
+      RecibirMensaje(ok, *)
+    sino
+      si(id = 2)
+        EnviarMensaje(V, r1)
+        EnviarMensaje(V, r3)
+        RecibirMensaje(ok, *)
+        RecibirMensaje(ok, *)
+      sino
+        EnviarMensaje(V, r1)
+        EnviarMensaje(V, r2)
+        RecibirMensaje(ok, *)
+        RecibirMensaje(ok, *)
+  fin
+areas
+  areaR1: AreaP (1,1,10,10)
+  areaR2: AreaP (11,1,20,10)
+  areaR3: AreaP (21,1,30,10)
+  areaJefe: AreaP (31,1,31,1)
+  deposito : AreaPC (31,2,31,2)
+robots
+  robot perimetral
+  variables
+    id : numero
+    tam : numero
+    flores : numero
+    gane : boolean
+    seguir : boolean
+  comenzar
+    RecibirMensaje(id, r4)
+    RecibirMensaje(tam, r4)
+    
+    repetir 4
+      flores := 0
+      realizarLado(tam, flores)
+      EnviarMensaje(id, r4)
+      EnviarMensaje(flores, r4)
+      RecibirMensaje(gane, r4)
+      si(~gane)
+        repetir flores
+          dejarFlores
+      enviarEtapa(id)
+      
+  fin 
+  
+  robot jefe
+  variables
+    id : numero
+    tam1, tam2, tam3 : numero
+    max, idMax : numero
+    flores : numero
+  comenzar
+    EnviarMensaje(1, r1)
+    EnviarMensaje(2, r2)
+    EnviarMensaje(3, r3)
+    Random(tam1, 1,9)
+    Random(tam2, 1,9)
+    Random(tam3, 1,9)
+    EnviarMensaje(tam1, r1)
+    EnviarMensaje(tam2, r2)
+    EnviarMensaje(tam3, r3)
+    
+    repetir 4
+      repetir 3
+        RecibirMensaje(id, *)
+        si(id = 1)
+          RecibirMensaje(flores, r1)
+        sino
+          si(id = 2)
+            RecibirMensaje(flores, r2)
+          sino
+            RecibirMensaje(flores, r3)
+        calcularMaximo(id, flores, max, idMax)
+      Informar("el ganador es", idMax)
+      Informar("cantidad de f", max)
+      enviarMaximo(idMax)
+  fin
+variables
+  r1: perimetral
+  r2: perimetral
+  r3: perimetral
+  r4: jefe
+comenzar
+  AsignarArea(r1, areaR1)
+  AsignarArea(r2, areaR2)
+  AsignarArea(r3, areaR3)
+  AsignarArea(r4, areaJefe)
+  AsignarArea(r1, deposito)
+  AsignarArea(r2, deposito)
+  AsignarArea(r3, deposito)
+  Iniciar(r1, 1,1)
+  Iniciar(r2, 11,1)
+  Iniciar(r3, 21,1)
+  Iniciar(r4, 31,1)
+fin

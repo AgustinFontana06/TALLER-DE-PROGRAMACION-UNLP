@@ -1,0 +1,212 @@
+programa ejemplo {21:50} {22:22 faltan areas y arreglar concurrencia} {22:43}
+procesos
+  proceso sumarObjetos(ES totalFlores : numero; ES totalPapeles : numero)
+  variables
+    flores, papeles, id : numero
+  comenzar
+    RecibirMensaje(id, *)
+    si(id = 1)
+      RecibirMensaje(flores, r1)
+      RecibirMensaje(papeles, r1)
+    sino
+      si(id = 2)
+        RecibirMensaje(flores, r2)
+        RecibirMensaje(papeles, r2)
+      sino
+        RecibirMensaje(flores, r3)
+        RecibirMensaje(papeles, r3)
+    totalFlores := totalFlores + flores
+    totalPapeles := totalPapeles + papeles 
+  fin
+
+  proceso vaciarFlores
+  variables
+    flores : numero
+  comenzar
+    Pos(99,99)
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      flores := flores + 1
+    Informar(flores)
+  fin
+  
+  proceso vaciarPapeles
+  variables
+    papeles : numero
+  comenzar
+    Pos(98,98)
+    mientras(HayPapelEnLaEsquina)
+      tomarPapel
+      papeles := papeles + 1
+    Informar(papeles)
+  fin
+
+  proceso dejarPapeles(E av : numero; E ca : numero)
+  comenzar
+    BloquearEsquina(98, 98)
+    Pos(98, 98)
+    depositarPapel
+    Pos(av, ca)
+    LiberarEsquina(98, 98)
+  fin
+  
+  proceso dejarFlores(E av : numero; E ca : numero)
+  comenzar
+    BloquearEsquina(99, 99)
+    Pos(99, 99)
+    depositarFlor
+    Pos(av, ca)
+    LiberarEsquina(99, 99)
+  fin
+
+  proceso depositarObjetos(E flores : numero; E papeles: numero)
+  variables
+    av, ca : numero
+  comenzar
+    av := PosAv
+    ca := PosCa
+  
+    si(flores <> 0)
+      repetir flores
+        dejarFlores(av, ca)
+    si(papeles <> 0)
+      repetir papeles
+        dejarPapeles(av, ca)
+  fin
+
+  proceso juntarPapeles(ES papeles : numero)
+  comenzar
+    mientras(HayPapelEnLaEsquina)
+      tomarPapel
+      papeles := papeles + 1
+  fin
+  
+  proceso juntarFlores(ES flores : numero)
+  comenzar
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      flores := flores + 1
+  fin
+  
+  proceso escalon(E tarea : numero; ES objeto : numero)
+  comenzar
+    si(tarea = 1)
+      repetir 4
+        juntarFlores(objeto)
+        mover
+      derecha
+      repetir 3
+        juntarFlores(objeto)
+        mover
+      juntarFlores(objeto)
+      repetir 3
+        derecha
+    sino
+      repetir 4
+        juntarPapeles(objeto)
+        mover
+      derecha
+      repetir 3
+        juntarPapeles(objeto)
+        mover
+      juntarPapeles(objeto)
+      repetir 3
+        derecha
+  fin
+areas
+  depositoF : AreaC(99,99,99,99)
+  depositoP : AreaC(98,98,98,98)
+  area1: AreaP(2,1,11,13)
+  area2: AreaP(32,1,41,13)
+  area3: AreaP(62,1,71,13)
+  areaFiscal: AreaP(1,1,1,1)
+robots
+  robot recogedor
+  variables
+    id : numero
+    tarea: numero
+    flores, papeles : numero
+    totalFlores, totalPapeles : numero
+  comenzar
+    RecibirMensaje(id, r4)
+    flores := 0
+    papeles := 0
+    totalFlores := 0
+    totalPapeles := 0
+    
+    repetir 3
+      EnviarMensaje(id, r4)
+      RecibirMensaje(tarea, r4)
+      si(tarea = 1)
+        escalon(tarea, flores)
+        totalFlores := totalFlores + flores
+        flores := 0
+      sino
+        escalon(tarea, papeles)
+        totalPapeles := totalPapeles + papeles
+        papeles := 0
+    depositarObjetos(totalFlores, totalPapeles)
+    EnviarMensaje(0, r4)
+    EnviarMensaje(id, r4)
+    EnviarMensaje(totalFlores, r4)
+    EnviarMensaje(totalPapeles, r4)
+  fin
+  
+  robot fiscalizador
+  variables
+    id, tarea, cant : numero
+    papeles, flores : numero
+    totalFlores, totalPapeles : numero
+  comenzar
+    EnviarMensaje(1, r1)
+    EnviarMensaje(2, r2)
+    EnviarMensaje(3, r3)
+    cant := 0
+    totalFlores := 0
+    totalPapeles := 0
+    
+    mientras(cant <> 3)
+      RecibirMensaje(id, *)
+      si(id = 1)
+        Random(tarea, 1,2)
+        EnviarMensaje(tarea,r1)
+      sino
+        si(id = 2)
+          Random(tarea, 1,2)
+          EnviarMensaje(tarea, r2)
+        sino
+          si(id = 3)
+            Random(tarea, 1,2)
+            EnviarMensaje(tarea, r3)
+          sino
+            cant := cant + 1
+            sumarObjetos(totalFlores, totalPapeles)
+            
+    si(totalPapeles > totalFlores)
+      vaciarFlores
+    sino
+      vaciarPapeles
+  fin
+variables
+  r1: recogedor
+  r2: recogedor
+  r3: recogedor
+  r4: fiscalizador
+comenzar
+  AsignarArea(r1, area1)
+  AsignarArea(r2, area2)
+  AsignarArea(r3, area3)
+  AsignarArea(r4, areaFiscal)
+  AsignarArea(r1, depositoF)
+  AsignarArea(r2, depositoF)
+  AsignarArea(r3, depositoF)
+  AsignarArea(r4, depositoF)
+  AsignarArea(r1, depositoP)
+  AsignarArea(r2, depositoP)
+  AsignarArea(r3, depositoP)
+  AsignarArea(r4, depositoP)
+  Iniciar(r4, 1,1)
+  Iniciar(r1, 2,1)
+  Iniciar(r2, 32,1)
+  Iniciar(r3, 62,1)
+fin

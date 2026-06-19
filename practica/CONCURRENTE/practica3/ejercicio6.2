@@ -1,0 +1,165 @@
+{Bienvenidos al entorno CMRE.
+Lo siguiente es un cÃ³digo de ejemplo que implementa un
+proceso que recibe un nÃºmero de avenida como parÃ¡metro,
+se posiciona en esa avenida y la recorre.}
+
+programa ejemplo
+procesos
+  proceso dejarFlor(ES flores : numero)
+  comenzar
+    si(HayFlorEnLaBolsa)
+      depositarFlor
+      flores := flores - 1
+  fin
+  
+  proceso dejarPapel(ES papeles : numero)
+  comenzar
+    si(HayPapelEnLaBolsa)
+      depositarPapel
+      papeles := papeles - 1
+  fin
+
+  proceso recogerPapeles(ES papeles : numero)
+  comenzar
+    mientras(HayPapelEnLaEsquina)
+      tomarPapel
+      papeles := papeles + 1
+  fin
+
+  proceso recogerFlores(ES flores : numero)
+  comenzar
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      flores := flores + 1
+  fin
+
+  proceso recorrerPerimetro2(ES flores : numero; ES papeles : numero)
+  comenzar
+    repetir 4
+      repetir 10
+        recogerFlores(flores)
+        recogerPapeles(papeles)
+        si(PosAv = 5) & (PosCa = 7)
+          BloquearEsquina(5,8)
+        sino
+          si(PosAv = 5) & (PosCa = 9)
+            LiberarEsquina(5,8)
+          sino
+            si(PosAv = 9) & (PosCa = 5)
+              BloquearEsquina(8,5)
+            sino
+              si(PosAv = 7) & (PosCa = 5)
+                LiberarEsquina(8,5)
+        mover
+      derecha
+    recogerFlores(flores)
+    recogerPapeles(papeles)
+  fin
+  
+  proceso recorrerPerimetro1(ES flores : numero)
+  comenzar
+    repetir 4
+      repetir 6
+        recogerFlores(flores)
+        si(PosAv = 4) & (PosCa = 8)
+          BloquearEsquina(5,8)
+        sino
+          si(PosAv = 8) & (PosCa = 6)
+            BloquearEsquina(8,5)
+          sino 
+            si(PosAv = 6) & (PosCa = 8)
+              LiberarEsquina(5,8)
+            sino
+              si(PosAv = 8) & (PosCa = 4)
+                LiberarEsquina(8,5)
+        mover
+      derecha
+    recogerFlores(flores)
+  fin
+  
+areas
+  ciudad: AreaC (1,1,100,100)
+robots
+  robot recolector
+  variables
+    id : numero
+    flores : numero
+    papeles : numero
+    ca : numero
+  comenzar
+    RecibirMensaje(id, r3)
+    
+    flores := 0
+    si(id = 1)
+      recorrerPerimetro1(flores)
+      EnviarMensaje(id, r3)
+    sino
+      papeles := 0
+      recorrerPerimetro2(flores, papeles)
+      EnviarMensaje(id, r3)
+      
+    RecibirMensaje(ca, r3)
+    Pos(1, ca)
+    derecha
+    si(id = 1)
+      mientras(flores > 0) & (PosAv < 100)
+        dejarFlor(flores)
+        mover
+      dejarFlor(flores)
+    sino
+      mientras((flores > 0) | (papeles > 0)) & (PosAv < 100)
+        si(flores > 0)
+          dejarFlor(flores)
+        si(papeles > 0)
+          dejarPapel(papeles)
+        mover
+      si(flores > 0)
+        dejarFlor(flores)
+      si(papeles > 0)
+        dejarPapel(papeles)
+    EnviarMensaje(id, r3)
+  fin
+  
+  robot fiscalizador
+  variables
+    id : numero
+    cont : numero
+    ganador : numero
+  comenzar
+    EnviarMensaje(1, r1)
+    EnviarMensaje(2, r2)
+    RecibirMensaje(id, *)
+    si(id = 1)
+      EnviarMensaje(20, r1)
+      RecibirMensaje(id, r2)
+      EnviarMensaje(21, r2)
+    sino
+      EnviarMensaje(20, r2)
+      RecibirMensaje(id, r1)
+      EnviarMensaje(21, r1)
+      
+    cont := 2
+    repetir 2
+      RecibirMensaje(id, *)
+      si(id = 1)
+        cont := cont -1
+        si(cont <> 0)
+          ganador := id
+      sino
+        cont := cont - 1
+        si(cont <> 0)
+          ganador := id
+    Informar("El r ganador es ", ganador)
+  fin
+variables
+  r1: recolector
+  r2: recolector
+  r3: fiscalizador
+comenzar
+  AsignarArea(r1, ciudad)
+  AsignarArea(r2, ciudad)
+  AsignarArea(r3, ciudad)
+  Iniciar(r1, 2,2)
+  Iniciar(r2, 5,5)
+  Iniciar(r3, 1,1)
+fin

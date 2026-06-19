@@ -1,0 +1,160 @@
+programa ejemplo {empiezo 13:52} {termine 14:12}
+procesos
+  proceso enviarMaximo(E idMax : numero)
+  comenzar
+    si(idMax = 1)
+      EnviarMensaje(V, r1)
+      EnviarMensaje(F, r2)
+      EnviarMensaje(F, r3)
+    sino
+      si(idMax = 2)
+        EnviarMensaje(F, r1)
+        EnviarMensaje(V, r2)
+        EnviarMensaje(F, r3)
+      sino
+        EnviarMensaje(F, r1)
+        EnviarMensaje(F, r2)
+        EnviarMensaje(V, r3)
+  fin
+
+  proceso calcularMaximo(E id : numero; E elementos : numero; ES max : numero; ES idMax : numero)
+  comenzar
+    si(elementos > max)
+      max := elementos
+      idMax := id
+  fin
+
+  proceso juntarPapeles(ES papeles : numero)
+  comenzar
+    mientras(HayPapelEnLaEsquina)
+      tomarPapel
+      papeles := papeles + 1
+  fin
+
+  proceso juntarFlores(ES flores : numero)
+  comenzar
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      flores := flores + 1
+  fin
+  
+  proceso Esquina(E calle : numero; ES papeles : numero)
+  comenzar
+    papeles := 0
+    Pos(PosAv, calle)
+    derecha
+    repetir 98
+      juntarPapeles(papeles)
+      mover
+      si(PosAv + 1 = 6)
+        BloquearEsquina(6,1)
+      sino
+        si(PosAv + 1 = 11)
+          BloquearEsquina(11,1)
+        sino
+          si(PosAv - 1 = 6)
+            LiberarEsquina(6,1)
+          sino
+            si(PosAv - 1 = 11)
+              LiberarEsquina(11,1)
+    juntarPapeles(papeles)
+  fin
+
+  proceso recorrerAvenida(ES flores : numero)
+  comenzar
+    flores := 0
+    repetir 99
+      juntarFlores(flores)
+      mover
+    juntarFlores(flores)
+  fin
+areas
+  areaF1: AreaP(6,1,6,100)
+  areaF2: AreaP(11,1,11,100)
+  area: AreaPC(2,1,100,20)
+  areaFiscal: AreaP(1,1,1,1)
+robots
+  robot florero
+  variables
+    id : numero
+    flores : numero
+    seguir : boolean
+    av, ca : numero
+  comenzar
+    RecibirMensaje(id, r4)
+    av := PosAv
+    ca := PosCa
+    recorrerAvenida(flores)
+    
+    EnviarMensaje(id, r4)
+    EnviarMensaje(flores, r4)
+    RecibirMensaje(seguir, r4)
+    si(seguir)  
+      Pos(av, ca)
+  fin
+  
+  robot papelero
+  variables
+    id : numero
+    papeles : numero
+    seguir : boolean
+    calle : numero
+  comenzar
+    RecibirMensaje(id, r4)
+    RecibirMensaje(calle, r4)
+    
+    Esquina(calle, papeles)
+    
+    EnviarMensaje(id, r4)
+    EnviarMensaje(papeles, r4)
+    RecibirMensaje(seguir, r4)
+    si(seguir)
+      Pos(2,1)
+  fin
+  
+  robot fiscalizador
+  variables
+    calleRandom : numero
+    id : numero
+    elementos : numero
+    max, idMax : numero
+  comenzar
+    EnviarMensaje(1, r1)
+    EnviarMensaje(2, r2)
+    EnviarMensaje(3, r3)
+    
+    Random(calleRandom, 2, 20)
+    EnviarMensaje(calleRandom, r3)
+    
+    max := 0
+    
+    repetir 3
+      RecibirMensaje(id, *)
+      si(id = 1)
+        RecibirMensaje(elementos, r1)
+      sino
+        si(id = 2)
+          RecibirMensaje(elementos, r2)
+        sino
+          RecibirMensaje(elementos, r3)
+      calcularMaximo(id, elementos,max, idMax)
+    Informar("el r q debe volver a su esquina inicial es ", idMax)
+    enviarMaximo(idMax)
+  fin
+variables
+  r1: florero
+  r2: florero
+  r3: papelero
+  r4: fiscalizador
+comenzar
+  AsignarArea(r1, areaF1)
+  AsignarArea(r2, areaF2)
+  AsignarArea(r1, area)
+  AsignarArea(r2, area)
+  AsignarArea(r3, area)
+  AsignarArea(r4, areaFiscal)
+  Iniciar(r1, 6,1)
+  Iniciar(r2, 11,1)
+  Iniciar(r3, 2,1)
+  Iniciar(r4, 1,1)
+fin

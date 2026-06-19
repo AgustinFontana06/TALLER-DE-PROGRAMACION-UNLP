@@ -1,0 +1,174 @@
+programa ejemplo {9:45} {10:36}
+procesos
+  proceso irEsquina(E flores : numero; E papeles : numero)
+  comenzar
+    Pos(3,3)
+    repetir flores
+      depositarFlor
+    repetir papeles
+      depositarPapel
+  fin
+
+  proceso enviarMaximo(E idMax : numero)
+  comenzar
+    si(idMax = 1)
+      EnviarMensaje(V, r1)
+      EnviarMensaje(F, r2)
+      EnviarMensaje(F, r3)
+    sino
+      si(idMax = 2)
+        EnviarMensaje(F, r1)
+        EnviarMensaje(V, r2)
+        EnviarMensaje(F, r3)
+      sino
+        EnviarMensaje(F, r1)
+        EnviarMensaje(F, r2)
+        EnviarMensaje(V, r3)
+  fin
+
+  proceso calcularMaximo(E id : numero; E total : numero; ES max : numero; ES idMax : numero)
+  comenzar
+    si(total > max)
+      max := total
+      idMax := id
+  fin
+
+  proceso juntarFlor(ES flores : numero)
+  comenzar
+    si(HayFlorEnLaEsquina)
+      tomarFlor
+      flores := flores + 1
+  fin
+  
+  proceso juntarPapel(ES papeles : numero)
+  comenzar
+    si(HayPapelEnLaEsquina)
+      tomarPapel
+      papeles := papeles + 1
+  fin
+  
+  proceso juntarPapeles(ES papeles : numero;  E ca : numero; E caActual : numero)
+  comenzar
+    BloquearEsquina(3, ca)
+    Pos(3, ca)
+    juntarPapel(papeles)
+    Pos(1, caActual)
+    LiberarEsquina(3, ca)
+  fin
+  
+  proceso juntarFlores(ES flores : numero; E ca : numero; E caActual : numero)
+  comenzar
+    BloquearEsquina(3, ca)
+    Pos(3, ca)
+    juntarFlor(flores)
+    Pos(1, caActual)
+    LiberarEsquina(3, ca)
+  fin
+  
+areas
+  recorrido: AreaPC(3,3,3,8)
+  iniR1: AreaP(1,2,1,2)
+  iniR2: AreaP(1,3,1,3)
+  iniR3: AreaP(1,4,1,4)
+  iniR4: AreaP(1,1,1,1)
+robots
+  robot recolector
+  variables
+    id : numero
+    termine : boolean
+    tarea, ca : numero
+    flores, papeles : numero
+    caActual : numero
+    gane : boolean
+  comenzar
+    RecibirMensaje(id, r4)
+    termine := F
+    flores := 0
+    papeles := 0
+    caActual := PosCa
+    
+    mientras(~termine)
+      RecibirMensaje(tarea, r4)
+      si(tarea <> 100)
+        RecibirMensaje(ca, r4)
+        si(tarea = 1)
+          juntarFlores(flores, ca, caActual)
+        sino  
+          juntarPapeles(papeles, ca, caActual)
+      sino
+        termine := V
+        
+    EnviarMensaje(id, r4)
+    EnviarMensaje(flores, r4)
+    EnviarMensaje(papeles, r4)
+    RecibirMensaje(gane, r4)
+    si(gane)
+      irEsquina(flores, papeles)
+  fin
+  
+  robot fiscalizador
+  variables
+    id : numero
+    max, idMax : numero
+    flores, papeles, total : numero
+    tarea, av, ca : numero
+  comenzar
+    EnviarMensaje(1, r1)
+    EnviarMensaje(2, r2)
+    EnviarMensaje(3, r3)
+    max := 0
+    
+    repetir 9
+      Random(id, 1,3)
+      Random(tarea, 1,2)
+      Random(ca, 3,8)
+      si(id = 1)
+        EnviarMensaje(tarea, r1)
+        EnviarMensaje(ca, r1)
+      sino
+        si(id = 2)
+          EnviarMensaje(tarea, r2)
+          EnviarMensaje(ca, r2)
+        sino
+          EnviarMensaje(tarea, r3)
+          EnviarMensaje(ca, r3)
+    EnviarMensaje(100, r1)
+    EnviarMensaje(100, r2)
+    EnviarMensaje(100, r3)
+    
+    repetir 3
+      RecibirMensaje(id, *)
+      si(id = 1)
+        RecibirMensaje(flores, r1)
+        RecibirMensaje(papeles, r1)
+      sino
+        si(id = 2)
+          RecibirMensaje(flores, r2)
+          RecibirMensaje(papeles, r2)
+        sino
+          RecibirMensaje(flores, r3)
+          RecibirMensaje(papeles, r3)
+      total :=flores + papeles
+      calcularMaximo(id, total, max, idMax)
+    enviarMaximo(idMax)
+    Informar("r q junto mas objetos ", idMax)
+    Informar("cantidad de objetos ", max)
+  fin
+variables
+  r1: recolector
+  r2: recolector
+  r3: recolector
+  r4: fiscalizador
+comenzar
+  AsignarArea(r1, iniR1)
+  AsignarArea(r2, iniR2)
+  AsignarArea(r3, iniR3)
+  AsignarArea(r1, recorrido)
+  AsignarArea(r2, recorrido)
+  AsignarArea(r3, recorrido)
+  AsignarArea(r4, iniR4)
+  Iniciar(r4, 1,1)
+  Iniciar(r1, 1,2)
+  Iniciar(r2, 1,3)
+  Iniciar(r3, 1,4)
+fin

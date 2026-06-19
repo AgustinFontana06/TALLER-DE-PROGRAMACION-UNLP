@@ -1,0 +1,173 @@
+programa ejemplo
+procesos
+  proceso avisarSegundaEtapa(E finalista1 : numero; E finalista2 : numero)
+  comenzar
+    si((finalista1 = 1) & (finalista2 = 2)) | ((finalista2 = 1)&(finalista1=2))
+      EnviarMensaje(V, r1)
+      EnviarMensaje(V, r2)
+      EnviarMensaje(F, r3)
+      EnviarMensaje(F, r4)
+    sino
+      si((finalista1 = 3) & (finalista2 = 4)) | ((finalista2 = 3)&(finalista1=4))
+        EnviarMensaje(V, r3)
+        EnviarMensaje(V, r4)
+        EnviarMensaje(F, r1)
+        EnviarMensaje(F, r2)
+      sino
+        si((finalista1 = 1) & (finalista2 = 3)) | ((finalista2 = 1)&(finalista1=3))
+          EnviarMensaje(V, r1)
+          EnviarMensaje(V, r3)
+          EnviarMensaje(F, r2)
+          EnviarMensaje(F, r4)
+        sino
+          si((finalista1 = 1) & (finalista2 = 4)) | ((finalista2 = 1)&(finalista1=4))
+            EnviarMensaje(V, r1)
+            EnviarMensaje(V, r4)
+            EnviarMensaje(F, r2)
+            EnviarMensaje(F, r3)
+  fin
+
+  proceso determinarFinalistas(E id : numero; ES finalista1 : numero;ES finalista2 : numero; E cant : numero)
+  comenzar
+    si(cant = 0)
+      finalista1 := id
+    sino
+      si(cant = 1)
+        finalista2 := id
+  fin
+
+  proceso dejarPapeles
+  variables
+    av, ca : numero
+  comenzar
+    av := PosAv
+    ca := PosCa
+    BloquearEsquina(1,6)
+    Pos(1,6)
+    depositarPapel
+    Pos(av, ca)
+    LiberarEsquina(1,6)
+  fin
+
+  proceso dejarFlores
+  variables
+    av, ca : numero
+  comenzar
+    av := PosAv
+    ca := PosCa
+    BloquearEsquina(1,6)
+    Pos(1,6)
+    depositarFlor
+    Pos(av, ca)
+    LiberarEsquina(1,6)
+  fin
+
+  proceso juntarPapeles(ES papeles: numero)
+  comenzar
+    mientras(HayPapelEnLaEsquina)
+      tomarPapel
+      papeles := papeles + 1
+  fin
+
+  proceso juntarFlores(ES flores: numero)
+  comenzar
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      flores := flores + 1
+  fin
+
+  proceso clasificacion(ES flores : numero)
+  comenzar
+    derecha
+    mover
+    repetir 18
+      juntarFlores(flores)
+      mover
+    juntarFlores(flores)
+  fin
+areas
+  ciudad: AreaC (1,1,100,100)
+robots
+  robot corredor
+  variables
+    id, flores : numero
+    empezar, seguir: boolean
+  comenzar
+    RecibirMensaje(id, r5)
+    RecibirMensaje(empezar, r5)
+    flores := 0
+    clasificacion(flores)
+    repetir flores
+      dejarFlores
+    EnviarMensaje(id, r5)
+    RecibirMensaje(seguir, r5)
+    
+  fin
+  
+  robot fiscalizador
+  variables
+    id, cant : numero
+  comenzar
+    EnviarMensaje(1, r1)
+    EnviarMensaje(2, r2)  
+    EnviarMensaje(3, r3)
+    EnviarMensaje(4, r4)
+    {empezar}
+    EnviarMensaje(V, r1)
+    EnviarMensaje(V, r2)  
+    EnviarMensaje(V, r3)
+    EnviarMensaje(V, r4)
+    cant := 0
+    
+    mientras(cant < 2)
+      RecibirMensaje(id, *)
+      si(id = 1)
+        si(cant < 2)
+          EnviarMensaje(V, r1)
+          determinarFinalistas(id, finalista1, finalista2, cant)
+          cant := cant + 1
+        sino
+          EnviarMensaje(F, r1)
+      sino
+        si(id = 2)
+          si(cant < 2)
+            EnviarMensaje(V, r2)
+            determinarFinalistas(id, finalista1, finalista2, cant)
+            cant := cant + 1
+          sino
+            EnviarMensaje(F, r3)
+        sino
+          si(id = 3)
+            si(cant < 2)
+              EnviarMensaje(V, r3)
+              determinarFinalistas(id, finalista1, finalista2, cant)
+              cant := cant + 1
+            sino
+              EnviarMensaje(F, r3)
+          sino
+            si(cant < 2)
+              EnviarMensaje(V, r4)
+              determinarFinalistas(id, finalista1, finalista2, cant)
+              cant := cant + 1
+            sino
+              EnviarMensaje(F, r4)
+    avisarSegundaEtapa(finalista1, finalista2)
+  fin
+variables
+  r1: corredor
+  r2: corredor
+  r3: corredor
+  r4: corredor
+  r5: fiscalizador
+comenzar
+  AsignarArea(r1, ciudad)  
+  AsignarArea(r2, ciudad)
+  AsignarArea(r3, ciudad)
+  AsignarArea(r4, ciudad)
+  AsignarArea(r5, ciudad)
+  Iniciar(r5, 1,5)
+  Iniciar(r1, 1,1)
+  Iniciar(r2, 1,2)
+  Iniciar(r3, 1,3)
+  Iniciar(r4, 1,4)
+fin

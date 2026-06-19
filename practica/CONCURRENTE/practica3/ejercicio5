@@ -1,0 +1,105 @@
+{Bienvenidos al entorno CMRE.
+Lo siguiente es un cÃ³digo de ejemplo que implementa un
+proceso que recibe un nÃºmero de avenida como parÃ¡metro,
+se posiciona en esa avenida y la recorre.}
+
+programa ejemplo
+procesos
+  proceso noEncontre(E id : numero; E ca : numero)
+  comenzar
+    LiberarEsquina(11,11)
+    EnviarMensaje(id, r5)
+    EnviarMensaje(ca, r5)
+  fin
+
+  proceso recorrerAvenida(E id : numero)
+  variables
+    av, ca : numero
+    hayPapeles : boolean
+  comenzar
+    hayPapeles := V
+    av := PosAv
+    ca := PosCa
+    mientras(ca <= 100) & (hayPapeles)
+      BloquearEsquina(11,11)
+      Pos(11,11)
+      si(ca = 100)
+        si(HayPapelEnLaEsquina)
+          tomarPapel
+          Pos(av, ca)
+          depositarPapel
+        noEncontre(id, ca)
+        ca := ca + 1
+      sino
+        si(HayPapelEnLaEsquina)
+          tomarPapel
+          Pos(av, ca)
+          depositarPapel
+          LiberarEsquina(11,11)
+          mover
+          ca := ca + 1
+        sino
+          Pos(av,ca)
+          noEncontre(id,ca)
+          hayPapeles := F
+  fin
+areas
+  ciudad: AreaC (1,1,100,100)
+robots
+  robot corredor
+  variables
+    id : numero
+  comenzar
+    RecibirMensaje(id, r5)
+    recorrerAvenida(id)
+  fin
+  
+  robot coordinador
+  variables
+    id, ca : numero
+    calleMax, idMax : numero
+  comenzar
+    EnviarMensaje(1, r1)
+    EnviarMensaje(2, r2)
+    EnviarMensaje(3, r3)
+    EnviarMensaje(4, r4)
+    
+    calleMax := 0
+    repetir 4
+      RecibirMensaje(id, *)
+      si(id = 1)
+        RecibirMensaje(ca, r1)
+      sino
+        si(id = 2)
+          RecibirMensaje(ca, r2)
+        sino
+          si(id = 3)
+            RecibirMensaje(ca, r3)
+          sino
+            RecibirMensaje(ca, r4)    
+      si(ca > calleMax)
+        calleMax := ca
+        idMax := id
+    
+    Informar("El ro q mas recorrio es ", idMax)
+    Informar("llegando a la cal", calleMax)
+        
+  fin
+variables
+  r1: corredor
+  r2: corredor
+  r3: corredor
+  r4: corredor
+  r5: coordinador
+comenzar
+  AsignarArea(r1, ciudad)
+  AsignarArea(r2, ciudad)
+  AsignarArea(r3, ciudad)
+  AsignarArea(r4, ciudad)
+  AsignarArea(r5, ciudad)
+  Iniciar(r1, 4,1)
+  Iniciar(r2, 6,1)
+  Iniciar(r3, 8,1)
+  Iniciar(r4, 10,1)
+  Iniciar(r5, 1,1)  
+fin

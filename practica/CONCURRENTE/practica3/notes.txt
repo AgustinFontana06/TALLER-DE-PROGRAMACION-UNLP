@@ -1,0 +1,22 @@
+ASIGNAR AREAS EN TODOS
+
+1) V ;en la calle 10 existen riesgos de choques no se pq
+
+2) V ;todo bien
+
+3) V ;funciona pero que sucede si hay 2 o mas robots con la misma cantidad de flores? quien es el ganador?
+
+4)a) V
+b) V ;4a y 4b bastante bien, ninguna duda
+c) como se hace????
+
+5) V ; funciona pero que pasa si 2 o mas robots hicieron el mismo recorrido? quien gana y como puedo mejorarlo?
+
+6)a) V  ; esta bien que deje variables de mas? por ejemplo variable flores y papeles? 
+b) V
+c) V ; descubri otra manera de bloquear y liberar esquina, sirve si no sabes q esquinas bloquear peeero vuelve muy lento a los robots
+d) V
+
+CONSULTAS GENERALES:
+. como informo si hay robots q comparten los mismos datos? o sea si ambos robots tienen la misma cantidad de flores o hiceron elmismo recorrido
+. que me conviene hacer cuando hay distintas areas?

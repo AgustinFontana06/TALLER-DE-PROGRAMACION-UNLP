@@ -1,0 +1,100 @@
+{Bienvenidos al entorno CMRE.
+Lo siguiente es un cÃ³digo de ejemplo que implementa un
+proceso que recibe un nÃºmero de avenida como parÃ¡metro,
+se posiciona en esa avenida y la recorre.}
+
+programa ejemplo
+procesos
+  proceso recogerFlores(E avenida : numero; E calle : numero; ES f : numero)
+  variables
+    p1, p2 : numero
+  comenzar
+    p1 := PosAv
+    p2 := PosCa
+    BloquearEsquina(avenida, calle)
+    Pos(avenida, calle)
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      f := f + 1
+    Pos(p1, p2)
+    LiberarEsquina(avenida, calle)
+  fin
+  
+  proceso recogerPapeles(E avenida : numero; E calle : numero; ES p : numero)
+  variables
+    p1, p2 : numero
+  comenzar
+    p1 := PosAv
+    p2 := PosCa
+    BloquearEsquina(avenida, calle)
+    Pos(avenida, calle)
+    mientras(HayPapelEnLaEsquina)
+      tomarPapel
+      p := p + 1
+    Pos(p1, p2)
+    LiberarEsquina(avenida, calle)
+  fin
+areas
+  areaF: AreaPC (1,1,5,10)
+  areaP: AreaPC (6,1,10,9)  
+  areaT: AreaC (6,10,10,10)
+robots
+  robot floreros
+  variables
+    av, ca : numero
+    flores : numero
+  comenzar
+    flores := 0
+    repetir 5
+      Random(av,1,5)
+      Random(ca,1,10)
+      recogerFlores(av, ca, flores)
+    av := PosAv
+    ca := PosCa
+    BloquearEsquina(10,10)
+    Pos(10,10)
+    repetir flores
+      depositarFlor
+    Pos(av, ca)
+    LiberarEsquina(10,10)
+    
+  fin
+  
+  robot papeleros
+  variables
+    av, ca : numero
+    papeles : numero
+  comenzar
+    papeles := 0
+    repetir 3
+      Random(av,6,10)
+      Random(ca,1,9)
+      recogerPapeles(av, ca, papeles)
+    av := PosAv
+    ca := PosCa
+    BloquearEsquina(10,10)
+    Pos(10,10)
+    repetir papeles
+      depositarPapel
+    Pos(av, ca)
+    LiberarEsquina(10,10)
+  fin
+variables
+  r1: floreros
+  r2: floreros
+  r3: papeleros
+  r4: papeleros
+comenzar
+  AsignarArea(r1, areaF)
+  AsignarArea(r2, areaF)
+  AsignarArea(r3, areaP)
+  AsignarArea(r4, areaP)
+  AsignarArea(r1, areaT)
+  AsignarArea(r2, areaT)
+  AsignarArea(r3, areaT)
+  AsignarArea(r4, areaT)
+  Iniciar(r1, 6,10)
+  Iniciar(r2, 7,10)
+  Iniciar(r3, 8,10)
+  Iniciar(r4, 9,10)
+fin

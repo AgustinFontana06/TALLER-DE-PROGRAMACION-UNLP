@@ -1,0 +1,87 @@
+programa ejemplo
+procesos
+  proceso recorrerAvenida(E papeles : numero; ES termine : boolean)
+  variables
+    p : numero
+  comenzar  
+    p := 0
+    mientras(p <> papeles)
+      mientras(p <> papeles) & (HayPapelEnLaEsquina)
+        tomarPapel
+        p := p + 1
+      si~(HayPapelEnLaEsquina) & (PosCa < 100)
+        mover
+      sino
+        si(PosCa = 100)
+          termine := V
+  fin
+areas
+  ciudad: AreaC (1,1,100,100)
+robots
+  robot corredor
+  variables
+    id : numero
+    cant : numero
+    papeles : numero
+    termine : boolean
+    ok : boolean
+  comenzar
+    RecibirMensaje(id, r4)
+    termine := F
+    cant := 0
+    
+    mientras(termine = F)
+      Random(papeles, 1, 5)
+      recorrerAvenida(papeles, termine)
+      si(id = 1)
+        EnviarMensaje(V, r2)
+        EnviarMensaje(V, r3)
+      sino
+        si(id = 2)
+          EnviarMensaje(V, r1)
+          EnviarMensaje(V, r3)
+        sino
+          EnviarMensaje(V, r1)
+          EnviarMensaje(V, r2)
+      RecibirMensaje(ok, *)
+      RecibirMensaje(ok, *)
+
+    mientras(cant <> 3)
+      si(id = 1)
+        EnviarMensaje(F, r2)
+        EnviarMensaje(F, r3)
+        cant := cant + 1
+      sino
+        si(id = 2)
+          EnviarMensaje(F, r1)
+          EnviarMensaje(F, r3)
+          cant := cant + 1
+        sino
+          EnviarMensaje(F, r1)
+          EnviarMensaje(F, r2)
+          cant := cant + 1
+      RecibirMensaje(ok, *)
+      RecibirMensaje(ok, *)
+  fin
+  
+  robot coordinador
+  comenzar
+    EnviarMensaje(1, r1)
+    EnviarMensaje(2, r2)
+    EnviarMensaje(3, r3)
+  fin
+variables
+  r1: corredor
+  r2: corredor
+  r3: corredor
+  r4: coordinador
+comenzar
+  AsignarArea(r1, ciudad)
+  AsignarArea(r2, ciudad)
+  AsignarArea(r3, ciudad)
+  AsignarArea(r4, ciudad)
+  Iniciar(r1, 1,1)
+  Iniciar(r2, 2,1)
+  Iniciar(r3, 3,1)
+  Iniciar(r4, 100, 100)
+fin

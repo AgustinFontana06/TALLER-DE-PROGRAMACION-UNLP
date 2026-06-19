@@ -1,0 +1,77 @@
+{Bienvenidos al entorno CMRE.
+Lo siguiente es un código de ejemplo que implementa un
+proceso que recibe un número de avenida como parámetro,
+se posiciona en esa avenida y la recorre.}
+
+programa ejemplo
+procesos
+  proceso recogerObjetos(ES flores : numero; ES papeles : numero)
+  comenzar
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      flores := flores + 1
+    mientras(HayPapelEnLaEsquina)
+      tomarPapel
+      papeles := papeles + 1
+  fin
+
+  proceso escalon(ES cant : numero)
+  variables
+    random : numero
+    flores : numero
+    papeles : numero
+  comenzar
+    repetir 4
+      Random(random, 1,5)
+      flores := 0
+      papeles := 0
+      repetir random
+        recogerObjetos(flores, papeles)
+        mover
+      recogerObjetos(flores, papeles)
+      derecha
+      mover
+      recogerObjetos(flores, papeles)
+      repetir 3
+        derecha
+      si(flores > papeles)
+        cant := cant + 1 
+  fin
+areas
+  ciudad: AreaC (1,1,100,100)
+robots
+  robot juntador
+  variables
+    cant : numero
+  comenzar
+    cant := 0
+    escalon(cant)
+    EnviarMensaje(cant, r4)
+  fin
+  
+  robot jefe
+  variables
+    cantidad : numero
+    total : numero
+  comenzar
+    total := 0
+    repetir 3
+      RecibirMensaje(cantidad, *)
+      total := total + cantidad
+    Informar(total)
+  fin
+variables
+  r1: juntador
+  r2: juntador
+  r3 : juntador
+  r4 : jefe
+comenzar
+  AsignarArea(r1, ciudad)
+  AsignarArea(r2, ciudad)
+  AsignarArea(r3, ciudad)
+  AsignarArea(r4, ciudad)
+  Iniciar(r4, 1,1)
+  Iniciar(r1, 2,1)
+  Iniciar(r2, 7,1)
+  Iniciar(r3, 12,1)
+fin

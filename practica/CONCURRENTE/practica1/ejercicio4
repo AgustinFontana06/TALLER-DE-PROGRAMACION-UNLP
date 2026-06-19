@@ -1,0 +1,82 @@
+{Bienvenidos al entorno CMRE.
+Lo siguiente es un cÃƒÆ’Ã‚Â³digo de ejemplo que implementa un
+proceso que recibe un nÃƒÆ’Ã‚Âºmero de avenida como parÃƒÆ’Ã‚Â¡metro,
+se posiciona en esa avenida y la recorre.}
+
+programa ejemplo
+procesos
+  proceso recogerFlores(ES flores : numero)
+  comenzar
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      flores := flores + 1
+  fin
+  proceso recogerPapeles(ES papeles : numero)
+  comenzar
+    mientras(HayPapelEnLaEsquina)
+      tomarPapel
+      papeles := papeles + 1
+  fin
+  proceso recorrer(E avenida : numero; E id : numero; ES objeto : numero)
+  comenzar
+    Pos(avenida, 1)
+    repetir 24
+      repetir 99
+        si(id = 1)
+          recogerFlores(objeto)
+        sino
+          recogerPapeles(objeto)
+        mover
+      si(id = 1)
+        recogerFlores(objeto)
+      sino
+        recogerPapeles(objeto)
+      avenida := avenida + 1
+      Pos(avenida, 1)
+    repetir 99
+      si(id = 1)
+        recogerFlores(objeto)
+      sino
+        recogerPapeles(objeto)
+      mover
+  fin
+areas
+  ciudad1: AreaP (1,1,25,100)
+  ciudad2: AreaP (26,1,50,100)
+  ciudad3: AreaP (51,1,75,100)
+  ciudad4: AreaP (76,1,100,100)
+robots
+  robot robot1
+  variables
+    flores : numero
+    id : numero
+  comenzar
+    id := 1
+    flores := 0
+    recorrer(1, id, flores)
+    recorrer(51, id, flores)
+    Informar(flores)
+  fin
+  
+  robot robot2
+  variables
+    papeles : numero
+    id : numero
+  comenzar
+    id := 2
+    papeles := 0
+    recorrer(26, id, papeles)
+    recorrer(76, id, papeles)
+    Informar(papeles)
+  fin
+variables
+  r1: robot1
+  r2: robot2
+comenzar
+  AsignarArea(r1, ciudad1)
+  AsignarArea(r1, ciudad3)
+  AsignarArea(r2, ciudad2)
+  AsignarArea(r2, ciudad4)
+  Iniciar(r1, 1,1)
+  Iniciar(r2, 26,1)
+fin

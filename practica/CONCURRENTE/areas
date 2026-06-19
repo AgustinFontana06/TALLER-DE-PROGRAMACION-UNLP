@@ -1,0 +1,37 @@
+{Bienvenidos al entorno CMRE.
+Lo siguiente es un código de ejemplo que implementa un
+proceso que recibe un número de avenida como parámetro,
+se posiciona en esa avenida y la recorre.}
+
+programa ejemplo
+areas
+  areaJuntador : AreaP(1,2,50,50)
+  areaFiscal: AreaP(1,1,100,1)
+  areaCompartida: AreaC(1,51, 51, 100)
+  puente: AreaP(1, 50, 2, 51)
+robots
+  robot juntador
+  comenzar
+    repetir 99
+      mover
+  fin
+  
+  robot fiscal
+  comenzar
+    derecha
+    repetir 99
+      mover
+    Pos(3, 68)
+  fin
+variables
+  r1: juntador
+  r2: fiscal
+comenzar
+  AsignarArea(r1, areaJuntador)
+  AsignarArea(r2, areaFiscal)
+  AsignarArea(r1, areaCompartida)
+  AsignarArea(r2, areaCompartida)
+  AsignarArea(r1, puente)
+  Iniciar(r1, 1,2)
+  Iniciar(r2, 1,1)
+fin

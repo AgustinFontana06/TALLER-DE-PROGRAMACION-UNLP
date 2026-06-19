@@ -1,0 +1,44 @@
+{Bienvenidos al entorno CMRE.
+Lo siguiente es un cÃƒÂ³digo de ejemplo que implementa un
+proceso que recibe un nÃƒÂºmero de avenida como parÃƒÂ¡metro,
+se posiciona en esa avenida y la recorre.}
+
+programa ejemplo
+procesos
+  proceso recorrerAvenida(ES flores : numero; ES vacio : numero)
+  comenzar
+    repetir 99
+      si ~(HayFlorEnLaEsquina)
+        vacio := vacio + 1
+      sino
+        mientras (HayFlorEnLaEsquina)
+          tomarFlor
+          flores := flores + 1
+      mover
+    si ~(HayFlorEnLaEsquina)
+      vacio := vacio + 1
+    sino
+      mientras (HayFlorEnLaEsquina)
+        tomarFlor
+        flores := flores + 1
+  fin
+areas
+  ciudad: AreaC (1,1,100,100)
+robots
+  robot robot1
+  variables
+    flores : numero
+    vacio : numero
+  comenzar
+    flores := 0
+    vacio := 0
+    recorrerAvenida(flores, vacio)
+    Informar(flores)
+    Informar(vacio)
+  fin
+variables
+  R_info: robot1
+comenzar
+  AsignarArea(R_info, ciudad)
+  Iniciar(R_info, 1,1)
+fin

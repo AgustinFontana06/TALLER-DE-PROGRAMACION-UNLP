@@ -1,0 +1,138 @@
+programa ejemplo
+procesos
+  proceso depositarFlores
+  variables
+    av, ca : numero
+  comenzar
+    av := PosAv
+    ca := PosCa
+    BloquearEsquina(20,20)
+    Pos(20,20)
+    depositarFlor
+    Pos(av,ca)
+    LiberarEsquina(20,20)
+  fin
+
+  proceso juntarFlores(ES flores : numero)
+  comenzar
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      flores := flores + 1
+  fin
+  
+  proceso recorrerCuadrante1(ES flores : numero)
+  comenzar
+    repetir 2
+      repetir 10
+        juntarFlores(flores)
+        mover
+      derecha
+  fin
+  
+  proceso realizarCuadrante2(ES flores : numero)
+  comenzar
+    repetir 2
+      derecha
+    repetir 2
+      repetir 9
+        juntarFlores(flores)
+        mover
+      derecha
+  fin
+areas
+  ciudad: AreaC (1,1,100,100)
+robots
+  robot A1
+  variables
+    flores : numero
+  comenzar
+    flores := 0
+    recorrerCuadrante1(flores)
+    EnviarMensaje(flores, r2)
+    repetir flores
+      depositarFlores
+  fin
+  
+  robot A2
+  variables
+    flores : numero
+    cant : numero
+    total : numero
+  comenzar
+    RecibirMensaje(cant, r1)
+    flores := 0
+    realizarCuadrante2(flores)
+    repetir flores
+      depositarFlores
+    total := cant + flores
+    EnviarMensaje(1, r5)
+    EnviarMensaje(flores, r5)
+  fin
+  
+  robot B1
+  variables
+    flores : numero
+  comenzar
+    flores := 0
+    recorrerCuadrante1(flores)
+    EnviarMensaje(flores, r4)
+    repetir flores
+      depositarFlores
+  fin
+  
+  robot B2
+  variables
+    flores : numero
+    cant : numero
+    total : numero
+  comenzar
+    RecibirMensaje(cant, r3)
+    flores := 0
+    realizarCuadrante2(flores)
+    repetir flores
+      depositarFlores
+    total := cant + flores
+    EnviarMensaje(2, r5)
+    EnviarMensaje(total, r5)
+  fin
+  
+  robot fiscalizador
+  variables
+    equipo : numero
+    floresA : numero
+    floresB : numero
+  comenzar
+    repetir 2
+      RecibirMensaje(equipo, *)
+      si(equipo = 1)
+        RecibirMensaje(floresA, r2)
+      sino
+        RecibirMensaje(floresB, r4)
+    
+    si(floresA > floresB)
+      Informar("El equipo A gano con una cantidad de", floresA)
+    sino
+      si(floresA < floresB)
+        Informar("El equipo B gano con una cantidad de", floresB)
+      sino
+        Informar("Empate", floresA)
+      
+  fin
+variables
+  r1: A1
+  r2: A2
+  r3: B1
+  r4: B2
+  r5: fiscalizador
+comenzar
+  AsignarArea(r1, ciudad)
+  AsignarArea(r2, ciudad)
+  AsignarArea(r3, ciudad)
+  AsignarArea(r4, ciudad)
+  AsignarArea(r5, ciudad)
+  Iniciar(r1, 1,1)
+  Iniciar(r2, 11,10)
+  Iniciar(r3, 13,1)
+  Iniciar(r4, 23,10)
+  Iniciar(r5, 30,1)
+fin

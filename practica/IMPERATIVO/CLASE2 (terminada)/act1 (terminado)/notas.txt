@@ -1,0 +1,16 @@
+1.- Implementar un programa que invoque a los siguientes m dulos.
+
+a. Un m dulo recursivo que retorne un vector de a lo sumo 15 n meros enteros  random  mayores a 10 y menores a 155 (incluidos ambos). La carga finaliza con el valor 20. V
+
+b. Un m dulo no recursivo que reciba el vector generado en a) e imprima el contenido del vector. V
+
+c. Un m dulo recursivo que reciba el vector generado en a) e imprima el contenido del vector. V
+
+d. Un m dulo recursivo que reciba el vector generado en a) y devuelva la suma de los valores pares contenidos en el vector. V
+
+e. Un m dulo recursivo que reciba el vector generado en a) y devuelva el m ximo valor del vector.
+
+f. Un m dulo recursivo que reciba el vector generado en a) y un valor y devuelva verdadero si dicho valor se encuentra en el vector o falso en caso contrario.
+
+g. Un m dulo que reciba el vector generado en a) e imprima, para cada n mero contenido en el vector, sus d gitos en el orden en que aparecen en el n mero. 
+Debe implementarse un m dulo recursivo que reciba el n mero e imprima lo pedido. Ejemplo si se lee el valor 142, se debe imprimir 1  4  2

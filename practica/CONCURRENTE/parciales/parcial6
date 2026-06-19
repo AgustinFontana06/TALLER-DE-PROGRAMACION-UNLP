@@ -1,0 +1,129 @@
+programa ejemplo
+procesos
+  proceso calcularMaximo(E id : numero; E papeles : numero; ES max : numero; ES idMax : numero)
+  comenzar
+    si(papeles > max)
+      max := papeles
+      idMax := id
+  fin
+
+  proceso depositarPapeles
+  variables
+    av, ca : numero
+  comenzar
+    av := PosAv
+    ca := PosCa
+    BloquearEsquina(100,100)
+    Pos(100,100)
+    depositarPapel
+    Pos(av,ca)
+    LiberarEsquina(100,100)
+  fin
+
+  proceso juntarPapeles(ES papeles : numero)
+  comenzar
+    mientras(HayPapelEnLaEsquina)
+      tomarPapel
+      papeles := papeles + 1
+  fin
+  
+  proceso realizarEscalon(E alto : numero; E ancho : numero; ES papeles: numero)
+  comenzar
+    repetir alto
+      juntarPapeles(papeles)
+      mover
+    derecha
+    repetir ancho
+      juntarPapeles(papeles)
+      mover
+    juntarPapeles(papeles)
+    repetir 3
+      derecha
+  fin
+areas
+  ciudad: AreaC (1,1,100,100)
+robots
+  robot juntador
+  variables
+    id : numero
+    alto, ancho : numero
+    papeles : numero
+  comenzar
+    RecibirMensaje(id, r4)
+    papeles := 0
+    
+    repetir 3
+      EnviarMensaje(id, r4)
+      RecibirMensaje(alto, r4)
+      RecibirMensaje(ancho, r4)
+      realizarEscalon(alto, ancho, papeles)
+    
+    repetir papeles
+      depositarPapeles
+    EnviarMensaje(0, r4)
+    EnviarMensaje(id, r4)
+    EnviarMensaje(papeles, r4)
+  fin
+  
+  robot fiscalizador
+  variables
+    cant : numero
+    id : numero
+    alto, ancho, papeles : numero
+    max, idMax : numero
+  comenzar
+    EnviarMensaje(1, r1)
+    EnviarMensaje(2, r2)
+    EnviarMensaje(3, r3)
+    
+    max := 0
+    cant := 0
+    
+    mientras(cant <> 3)
+      RecibirMensaje(id, *)
+      si(id = 1)
+        Random(alto, 1,4)
+        Random(ancho, 1,3)
+        EnviarMensaje(alto, r1)
+        EnviarMensaje(ancho, r1)
+      sino
+        si(id = 2)
+          Random(alto, 1,4)
+          Random(ancho, 1,3)
+          EnviarMensaje(alto, r2)
+          EnviarMensaje(ancho, r2)
+        sino
+          si(id = 3)
+            Random(alto, 1,4)
+            Random(ancho, 1,3)
+            EnviarMensaje(alto, r3)
+            EnviarMensaje(ancho, r3)
+          sino
+            cant := cant + 1
+            RecibirMensaje(id, *)
+            si(id = 1)
+              RecibirMensaje(papeles, r1)
+            sino
+              si(id = 2)
+                RecibirMensaje(papeles, r2)
+              sino
+                RecibirMensaje(papeles, r3)
+            calcularMaximo(id, papeles, max, idMax)
+    Informar("El r q mas p recogio es ", idMax)
+    Informar("junto un total de p de", max)
+  fin
+variables
+  r1: juntador
+  r2: juntador
+  r3: juntador
+  r4: fiscalizador
+comenzar
+  AsignarArea(r1, ciudad)
+  AsignarArea(r2, ciudad)
+  AsignarArea(r3, ciudad)
+  AsignarArea(r4, ciudad)
+  Iniciar(r4, 1,1)
+  Iniciar(r1, 2,1)
+  Iniciar(r2, 32,1)
+  Iniciar(r3, 62,1)
+fin

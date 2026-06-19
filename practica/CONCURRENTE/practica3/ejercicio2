@@ -1,0 +1,141 @@
+{Bienvenidos al entorno CMRE.
+Lo siguiente es un cÃƒÂ³digo de ejemplo que implementa un
+proceso que recibe un nÃƒÂºmero de avenida como parÃƒÂ¡metro,
+se posiciona en esa avenida y la recorre.}
+
+programa ejemplo
+procesos
+  proceso recogerPapeles(ES papeles : numero)
+  comenzar
+    mientras(HayPapelEnLaEsquina)
+      papeles := papeles + 1
+      tomarPapel
+  fin
+
+  proceso recorrerR2(ES papeles : numero; E id : numero)
+  variables
+    cont : numero
+  comenzar
+    cont := 5
+    repetir 5
+      repetir cont
+        mover
+      repetir 3
+        derecha
+      recogerPapeles(papeles)
+      si(cont = 1)
+        BloquearEsquina(16,16)
+      repetir cont
+        mover
+      derecha
+      recogerPapeles(papeles)
+      cont := cont - 1
+      
+    EnviarMensaje(id, r3)
+    derecha
+    mover
+    LiberarEsquina(16,16)
+        
+    cont := 2
+    repetir 4
+      repetir cont
+        mover
+      repetir 3
+        derecha
+      recogerPapeles(papeles)
+      repetir cont
+        mover
+      recogerPapeles(papeles)
+      derecha
+      cont := cont + 1
+      
+    Informar("cantidad de papeles que encontro es de ", papeles)
+  fin
+
+  proceso recogerFlores(ES flores : numero)
+  comenzar
+    mientras(HayFlorEnLaEsquina)
+      flores := flores + 1
+      tomarFlor
+  fin
+
+  proceso recorrerR1(ES flores : numero; E id : numero)
+  variables
+    cont : numero
+  comenzar
+    cont := 5
+    repetir 5
+      repetir cont 
+        mover 
+      derecha
+      si(cont = 1) 
+        BloquearEsquina(16,16)
+      recogerFlores(flores)
+      repetir cont
+        mover
+      repetir 3
+        derecha
+      cont := cont - 1
+      recogerFlores(flores)
+    EnviarMensaje(id, r3)
+    repetir 3
+      derecha
+    mover
+    LiberarEsquina(16,16)
+    
+    cont := 2
+    repetir 4
+      repetir cont
+        mover
+      recogerFlores(flores)
+      derecha
+      repetir cont
+        mover
+      recogerFlores(flores)
+      repetir 3
+        derecha
+      cont := cont + 1
+    
+    Informar("cantidad de f que encontro es de ", flores)
+  fin
+areas
+  ciudad : AreaC(1,1,100,100)
+robots
+  robot corredor
+  variables
+    id : numero
+    flores : numero
+    papeles : numero
+  comenzar
+    RecibirMensaje(id, r3)
+    si(id = 1)
+      recorrerR1(flores, id)
+    sino
+      recorrerR2(papeles, id)
+  fin
+  
+  
+  robot fiscalizador
+  variables
+    id : numero
+  comenzar
+    EnviarMensaje(1, r1)
+    EnviarMensaje(2, r2)
+    
+    RecibirMensaje(id, *)
+    Informar("El r que llego primero es ", id)
+    RecibirMensaje(id, *)
+    Informar("El segundo puesto es ", id)
+  fin
+variables
+  r1 : corredor
+  r2 : corredor
+  r3 : fiscalizador
+comenzar
+  AsignarArea(r1, ciudad)
+  AsignarArea(r2, ciudad)
+  AsignarArea(r3, ciudad)
+  Iniciar(r1, 1,1)
+  Iniciar(r2, 31,1)
+  Iniciar(r3, 15,1)
+fin

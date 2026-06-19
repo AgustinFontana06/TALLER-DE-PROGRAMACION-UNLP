@@ -1,0 +1,128 @@
+{Bienvenidos al entorno CMRE.
+Lo siguiente es un cÃ³digo de ejemplo que implementa un
+proceso que recibe un nÃºmero de avenida como parÃ¡metro,
+se posiciona en esa avenida y la recorre.}
+
+programa ejemplo
+procesos
+  proceso recorrerEsquina(E av :numero; E ca : numero; ES objeto : numero)
+  comenzar
+    Pos(av, ca)
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      objeto := objeto + 1
+    mientras(HayPapelEnLaEsquina)
+      tomarPapel
+      objeto := objeto + 1
+  fin
+areas
+  ciudad: AreaC (1,1,100,2)
+  area: AreaC (25,25,75,75)
+robots
+  robot recolector
+  variables
+    id : numero
+    acceso : boolean
+    av, ca : numero
+    ran1, ran2 : numero
+    objetos : numero
+    gano : boolean
+  comenzar
+    RecibirMensaje(id, r5)
+    RecibirMensaje(acceso, r5)
+    objetos := 0
+    mientras (acceso = V)
+      av := PosAv
+      ca := PosCa
+      Random(ran1, 25, 75)
+      Random(ran2, 25, 75)
+      recorrerEsquina(ran1, ran2, objetos)
+      Pos(av, ca)
+      EnviarMensaje(objetos, r5)
+      RecibirMensaje(acceso, r5)
+    
+    gano := F
+    RecibirMensaje(gano, r5)
+    si(gano = V)
+      Pos(50,50)
+  fin
+  
+  robot fiscalizador
+  variables
+    random : numero
+    ok : boolean
+    id : numero
+    idMax : numero
+    max : numero
+    cant : numero
+  comenzar
+    EnviarMensaje(1, r1)
+    EnviarMensaje(2, r2)
+    EnviarMensaje(3, r3)
+    EnviarMensaje(4, r4)
+    
+    max :=0
+    repetir 10
+      Random(random, 1, 4)
+      ok := F
+      si (random = 1)
+        EnviarMensaje(V, r1)
+        RecibirMensaje(cant, r1)
+      sino 
+        si (random = 2)
+          EnviarMensaje(V, r2)
+          RecibirMensaje(cant, r2)
+        sino
+          si (random = 3)
+            EnviarMensaje(V, r3)
+            RecibirMensaje(cant, r3)
+          sino
+            si (random = 3)
+              EnviarMensaje(V, r4)
+              RecibirMensaje(cant, r3)
+      si (cant > max)
+        max := cant
+        idMax := id   
+    EnviarMensaje(F,r1)
+    EnviarMensaje(F, r2)
+    EnviarMensaje(F, r3)
+    EnviarMensaje(F, r4) 
+    
+    si (idMax = 1)
+      EnviarMensaje(V, r1)
+    sino
+      si (idMax = 2)
+        EnviarMensaje(V, r2)
+      sino
+        si (idMax = 3)
+          EnviarMensaje(V, r3)
+        sino
+          si (idMax = 4)
+            EnviarMensaje(V, r4)
+    Informar(max)
+    Informar(idMax)
+    
+  fin
+  
+variables
+  r1: recolector
+  r2: recolector
+  r3: recolector
+  r4: recolector
+  r5: fiscalizador
+comenzar
+  AsignarArea(r1, ciudad)
+  AsignarArea(r1, area)
+  AsignarArea(r2, ciudad)
+  AsignarArea(r2, area)
+  AsignarArea(r3, ciudad)
+  AsignarArea(r3, area)
+  AsignarArea(r4, ciudad)
+  AsignarArea(r4, area)
+  AsignarArea(r5, ciudad)
+  Iniciar(r1, 25,1)
+  Iniciar(r2, 30,1)
+  Iniciar(r3, 35,1)
+  Iniciar(r4, 40,1)
+  Iniciar(r5, 1,1)
+fin
